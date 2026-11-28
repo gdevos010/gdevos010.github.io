@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Software factory notes</title>
+  <subtitle>Notes on building software with AI coding agents, with the numbers from my own setup</subtitle>
+  <id>https://gdevos010.github.io/</id>
+  <link href="https://gdevos010.github.io/" />
+  <link rel="self" href="https://gdevos010.github.io/feed.xml" />
+  <updated>2026-11-28T00:00:00Z</updated>
+  <author>
+    <name>Greg DeVosNouri</name>
+  </author>
+  <entry>
+    <title>Three loops propose fixes to my AI merge queue. Here is what each one can't see.</title>
+    <id>https://gdevos010.github.io/loops.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/loops.html" />
+    <published>2026-11-27T00:00:00Z</published>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <summary>One loop reads each landing that went wrong, one reads every AI session of a stage, and one reads the troubleshooting guide. Where each is blind, and why I approve every change.</summary>
+  </entry>
+  <entry>
+    <title>My AI agents write the code. A queue decides what lands.</title>
+    <id>https://gdevos010.github.io/merge-queue.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/merge-queue.html" />
+    <published>2026-11-11T00:00:00Z</published>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <summary>How a merge queue of plain scripts and fresh AI sessions lands the branches my coding agents write, what its records show, and the ideas in it worth stealing.</summary>
+  </entry>
+</feed>
