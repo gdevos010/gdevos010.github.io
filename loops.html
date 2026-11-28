@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Merge Queue Loops</title>
+<style>
+/* html-artifact base style. Tokens are the dataviz reference palette under its role names; a doc maps its own
+   meanings onto them in its own CSS (--cache: var(--series-1)), never by editing this file. */
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+}
+
+html, body { margin: 0; }
+html { scroll-padding-top: 16px; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-columns: 220px minmax(0, 900px); justify-content: center; gap: 0 40px;
+  padding: 0 24px; box-sizing: border-box;
+}
+main { padding: 32px 0 48px; min-width: 0; }
+h1 { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 44px 0 6px; }
+h3 { font-size: 16px; font-weight: 600; margin: 28px 0 4px; }
+p, ul, ol { margin: 6px 0 10px; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+a { color: var(--series-1); }
+.sub { color: var(--text-secondary); font-size: 14px; }
+code { font-size: 13px; background: var(--grid); padding: 0 4px; border-radius: 3px; }
+pre { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+#theme {
+  float: right; background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer;
+}
+
+nav.toc {
+  position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; box-sizing: border-box;
+  padding: 32px 0 24px; font-size: 13.5px; scrollbar-width: thin;
+  /* A fade at the bottom says the list goes on. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+nav.toc summary {
+  display: block; list-style: none; cursor: default; font-size: 12px; line-height: 28px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;
+}
+nav.toc summary::-webkit-details-marker { display: none; }
+nav.toc ul, nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 0; }
+nav.toc li.group > span {
+  display: block; margin: 14px 0 3px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+nav.toc ol { counter-reset: finding; }
+nav.toc ol a::before {
+  counter-increment: finding; content: counter(finding); display: inline-block; width: 1.4em; color: var(--text-muted);
+  font-weight: 400;
+}
+nav.toc a {
+  display: block; padding: 3px 8px; border-left: 2px solid transparent; color: var(--text-secondary);
+  text-decoration: none; line-height: 1.35;
+}
+nav.toc a:hover { color: var(--text-primary); }
+nav.toc a.current { color: var(--text-primary); border-left-color: var(--series-1); font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.tile .meaning { color: var(--text-secondary); font-size: 13.5px; margin-top: 4px; }
+
+.summary { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 4px 20px 10px; margin: 16px 0; }
+.summary h2 { font-size: 16px; margin: 12px 0 4px; }
+.summary li { margin: 6px 0; }
+.next { border-left: 4px solid var(--series-1); padding: 2px 0 2px 12px; margin: 12px 0 0; font-size: 15px; }
+a.more { white-space: nowrap; font-size: 13.5px; }
+
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+.card-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.read { color: var(--text-secondary); font-size: 13.5px; margin: 0 0 10px; }
+.cap { color: var(--text-secondary); font-size: 13.5px; margin: 10px 0 0; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lk { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps li { counter-increment: step; position: relative; padding-left: 34px; margin: 10px 0; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--series-1); color: #ffffff; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 22px;
+}
+
+.callout { border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 10px 14px; margin: 14px 0; background: var(--surface-1); }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout.note { border-left-color: var(--series-1); }
+.callout.warning { border-left-color: var(--warning); }
+
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--text-secondary); }
+
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 13px; }
+caption { caption-side: top; text-align: left; font-weight: 600; font-size: 14px; color: var(--text-primary); padding-bottom: 4px; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; }
+table.num { font-variant-numeric: tabular-nums; }
+table.num td, table.num th { text-align: right; }
+table.num td:first-child, table.num th:first-child { text-align: left; white-space: nowrap; }
+.table-wrap table td.l, .table-wrap table th.l { text-align: left; }
+.table-wrap table td.r, .table-wrap table th.r { text-align: right; }
+.table-note { color: var(--text-muted); font-size: 13px; }
+.scroll-hint { color: var(--text-muted); font-size: 12.5px; margin: 8px 0 0; }
+.scroll-hint + .table-wrap { margin-top: 2px; }
+details { margin-top: 10px; font-size: 13.5px; }
+details > summary { cursor: pointer; color: var(--text-secondary); }
+details a[download] { display: inline-block; margin-top: 8px; }
+
+svg { display: block; overflow: visible; max-width: 100%; height: auto; }
+svg text { fill: var(--text-muted); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg text.ink { fill: var(--text-secondary); }
+svg text.strong { fill: var(--text-primary); font-weight: 600; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.ref { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.xhair { stroke: var(--text-muted); stroke-width: 1; opacity: 0; }
+.xcol:hover .xhair, .xcol:focus .xhair { opacity: 1; }
+.xcol:focus { outline: none; }
+.bar:hover, [data-tip]:not(.xcol):hover { filter: brightness(1.12); }
+[data-tip]:not(.xcol):focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+.diagram { overflow-x: auto; }
+.diagram svg { margin: 0 auto; }
+.d-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .d-dark { display: block; }
+  :root:where(:not([data-theme="light"])) .d-light { display: none; }
+}
+:root[data-theme="dark"] .d-dark { display: block; }
+:root[data-theme="dark"] .d-light { display: none; }
+
+figure { margin: 10px 0 0; }
+figure img { width: 100%; border-radius: 6px; display: block; cursor: zoom-in; }
+figcaption { color: var(--text-secondary); font-size: 13.5px; margin-top: 6px; }
+
+#tip {
+  position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 6px 10px; font-size: 13px; display: none; z-index: 10; max-width: 320px; white-space: pre-line;
+}
+
+#lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--text-primary); }
+#lightbox[open] { display: flex; flex-direction: column; }
+#lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; font-size: 13px; color: var(--text-muted); }
+#lb-bar button { background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+#lb-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#lb-img, #lb-stage > .lb-svg { position: absolute; left: 0; top: 0; max-width: none; user-select: none; touch-action: none; }
+#lb-stage > .lb-svg { background: var(--surface-1); }
+svg.zoomable { cursor: zoom-in; }
+#lb-cap { color: var(--text-secondary); font-size: 13.5px; padding: 8px 16px 14px; }
+
+footer.stamp { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; }
+
+@media (max-width: 1100px) {
+  /* flow-root keeps the nav's top margin inside the root, so the page color reaches the top. */
+  .viz-root { display: flow-root; padding: 0 16px; }
+  main { max-width: 900px; margin: 0 auto; padding-top: 16px; }
+  nav.toc {
+    --menu: 1;
+    position: static; max-height: none; max-width: 900px; margin: 16px auto 0; padding: 12px 16px; mask-image: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  }
+  /* With scripts, a bar across the top that the page scrolls under, and the contents a menu that opens from it,
+     so the title and summary are the first screen. */
+  html.js { scroll-padding-top: 60px; }
+  .js nav.toc {
+    position: sticky; top: 0; z-index: 5; max-width: none; max-height: 80vh; margin: 0 -16px; padding: 8px 16px;
+    border-width: 0 0 1px; border-radius: 0;
+  }
+  .js nav.toc summary {
+    display: list-item; list-style: disclosure-closed inside; cursor: pointer; font-size: 13px; margin: 0;
+    color: var(--text-secondary);
+  }
+  .js nav.toc details[open] > summary { list-style-type: disclosure-open; margin-bottom: 6px; }
+}
+</style>
+<style>.viz-root { --all: var(--series-1); --flake: var(--series-2); --exc: var(--series-8); --waiting: var(--series-7); }</style>
+<style>pre.proposal { white-space: pre-wrap; }</style>
+</head>
+<body>
+<div class="viz-root">
+<nav class="toc" aria-label="Contents"><button id="theme" type="button">Light / dark</button><details open><summary>Contents</summary><ul><li><a href="#disk">One failure, three views</a></li><li><a href="#three">Three things to read</a></li><li><a href="#round">One fix, end to end</a></li><li><a href="#gate">I approve every change</a></li><li><a href="#own-failures">The loops failed too</a></li><li><a href="#so-far">What it adds up to</a></li><li><a href="#build">If you build one</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
+<main>
+<h1>Three loops propose fixes to my AI merge queue. Here is what each one can't see.</h1>
+<p class="sub">One reads each run that went wrong, one reads every AI session of a kind, and one reads the troubleshooting guide. I approve every change. The results so far are early</p>
+
+
+
+<p>If you run AI agents on real work, you have probably thought about letting a model read what went wrong and propose
+the fix. My first loop like that worked, but it missed whole kinds of problem. It read failed runs, so a session
+that worked badly and still passed looked fine to it.</p>
+<p>I now run three loops over the same system, a merge queue I described in my <a href="index.html">first post</a>. The vertical
+loop reads each landing (a branch merged through the queue) that went wrong. The horizontal loop reads every AI
+session of one kind, such as every review. The guide loop
+reads the queue's troubleshooting guide. Since 20 Nov, none of them can change anything until I approve it. The
+results are early: the rate I want to lower has barely moved, and the guide loop has run once. Below is where each
+loop is blind, shown with one failure and one fix.</p>
+<p>I build a desktop app by running many AI coding sessions in parallel, and each hands its finished
+branch to the queue. A script on each of three machines decides every branch's next step, and fresh AI sessions
+review the branch, fix what the review found, and resolve merge conflicts. A branch that fails the same step twice is <em>stuck</em> and waits for me. Through 27 Nov, 100
+of 478 landings (21%) got stuck at least once.</p>
+<h2 id="disk" data-label="One failure, three views">One failure, seen three ways</h2>
+<p>In late October the Windows PC kept running low on disk.</p>
+<p>The vertical loop keeps a list of known problems, and 7 landings had hit this one by the time one of my
+sessions put in a fix. It came off the list on 31 Oct and was back the same day. On 2 Nov the PC ran low again
+and nothing landed on any machine for 44 hours. By late November 41 landings had hit the problem, more than any
+other on the list. The loop never proposed a fix, though the list's entry named a code change that would be one. As far as I
+can tell, that is because the loop ranks problems by the failed steps they cause, and a low disk mostly holds work
+up without failing it. Its two fixes nearby made that worse: a full disk no longer counts as a failed step.</p>
+<p>The horizontal loop reads session transcripts, and no session had done anything wrong.</p>
+<p>By 3 Nov the troubleshooting guide said what a low disk looks like and what to do.
+On 16 Nov a build filled the PC's disk and took down the Linux environment its queue runs in, and the guide gained another paragraph.
+Three days later a change of mine made the PC's queue stop itself before the disk fills. Neither the vertical nor
+the horizontal loop proposed it.</p>
+<div class="card"><h4 class="card-title">One failure, and what each loop saw of it</h4><p class="read">The top row is what happened on the Windows PC. The rows below are what each loop had in front of it.</p><div class="diagram"><svg viewBox="0 0 800 300" width="800" role="img"><title>The PC's disk problem from 30 Oct to 25 Nov, and what each loop saw of it</title><path d="M209.3548387096774 40V300" style="stroke:var(--grid);stroke-width:1"/><text x="209.3548387096774" y="32" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">30 Oct</text><path d="M307.741935483871 40V300" style="stroke:var(--grid);stroke-width:1"/><text x="307.741935483871" y="32" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">4 Nov</text><path d="M406.1290322580645 40V300" style="stroke:var(--grid);stroke-width:1"/><text x="406.1290322580645" y="32" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">9 Nov</text><path d="M504.51612903225805 40V300" style="stroke:var(--grid);stroke-width:1"/><text x="504.51612903225805" y="32" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">14 Nov</text><path d="M602.9032258064517 40V300" style="stroke:var(--grid);stroke-width:1"/><text x="602.9032258064517" y="32" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">19 Nov</text><path d="M701.2903225806451 40V300" style="stroke:var(--grid);stroke-width:1"/><text x="701.2903225806451" y="32" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">24 Nov</text><text x="154" y="68" text-anchor="end" style="fill:var(--series-8);font-size:14px;font-weight:700">What happened</text><path d="M170 86H780" style="stroke:var(--grid);stroke-width:1"/><rect x="283.14516129032256" y="52" width="35.66532258064518" height="22" rx="5" style="fill:var(--series-8);fill-opacity:.28;stroke:var(--series-8);stroke-width:1"/><text x="322.5" y="68" text-anchor="start" style="fill:var(--text-primary);font-size:12px;">nothing lands for 44 hours</text><circle cx="553.7096774193549" cy="63" r="5.5" style="fill:var(--series-8)"/><text x="543.7096774193549" y="68" text-anchor="end" style="fill:var(--text-primary);font-size:12px;">the disk fills</text><circle cx="606.1827956989248" cy="63" r="5.5" style="fill:var(--series-3)"/><text x="616.1827956989248" y="68" text-anchor="start" style="fill:var(--text-primary);font-size:12px;">fixed</text><text x="154" y="128" text-anchor="end" style="fill:var(--series-7);font-size:14px;font-weight:700">Vertical loop</text><path d="M170 146H780" style="stroke:var(--grid);stroke-width:1"/><rect x="220.01344086021504" y="112" width="9.83870967741936" height="22" rx="5" style="fill:var(--series-7);fill-opacity:.28;stroke:var(--series-7);stroke-width:1"/><rect x="239.28091397849462" y="112" width="402.1572580645162" height="22" rx="5" style="fill:var(--series-7);fill-opacity:.28;stroke:var(--series-7);stroke-width:1"/><text x="396.2903225806451" y="128" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;">on its list: 7 landings, then 41</text><circle cx="327.41935483870964" cy="155" r="5.5" style="fill:var(--series-7)"/><circle cx="425.80645161290323" cy="155" r="5.5" style="fill:var(--series-7)"/><text x="437.80645161290323" y="160" text-anchor="start" style="fill:var(--text-secondary);font-size:12px;">two fixes to the bookkeeping, none to the disk</text><text x="154" y="204" text-anchor="end" style="fill:var(--series-1);font-size:14px;font-weight:700">Horizontal loop</text><path d="M170 222H780" style="stroke:var(--grid);stroke-width:1"/><text x="178" y="204" text-anchor="start" style="fill:var(--text-secondary);font-size:12px;">nothing: no session did anything wrong</text><text x="154" y="264" text-anchor="end" style="fill:var(--series-3);font-size:14px;font-weight:700">The guide</text><path d="M170 282H780" style="stroke:var(--grid);stroke-width:1"/><circle cx="298.7231182795699" cy="259" r="5.5" style="fill:var(--series-3)"/><text x="308.7231182795699" y="264" text-anchor="start" style="fill:var(--text-primary);font-size:12px;">low disk: what to do</text><circle cx="571.747311827957" cy="259" r="5.5" style="fill:var(--series-3)"/><text x="561.747311827957" y="264" text-anchor="end" style="fill:var(--text-primary);font-size:12px;">the crash, written up</text><circle cx="720.9677419354839" cy="259" r="5.5" style="fill:var(--series-3)"/><text x="710.9677419354839" y="264" text-anchor="end" style="fill:var(--text-primary);font-size:12px;">a fix proposed</text></svg></div></div>
+<p>Only I read the guide, so I built a third loop to read it. Stopping only holds work up, and the disk
+still runs low. On its first run, on 25 Nov, the guide loop's biggest proposal was a change to free the space. I declined that version because it also changed a disk setting I want to change by hand.</p>
+<h2 id="three" data-label="Three things to read">Three things to read</h2>
+<div class="card"><h4 class="card-title">Three loops over the same sessions</h4><p class="read">Each small box is one AI session. A column is one landing, a row is one kind of session, and the cross is a session that failed.</p><div class="diagram"><svg viewBox="0 0 800 428" width="800" role="img" aria-labelledby="lp-title"><title id="lp-title">A grid of AI sessions, landings across and kinds of session down. The vertical loop reads one column, a landing that went wrong. The horizontal loop reads one row, every session of one kind. The guide loop reads the troubleshooting guide beside them. All three end at one yes or no from me.</title><defs><marker id="lp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--text-secondary)"/></marker></defs><text x="170" y="38" text-anchor="start" style="fill:var(--text-secondary);font-size:13px;">Landings, in the order they came</text><path d="M382 34H484" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#lp-arrow)"/><rect x="170" y="60" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="224" y="60" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="278" y="60" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="332" y="60" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="386" y="60" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="440" y="60" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="170" y="104" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="224" y="104" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="278" y="104" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="332" y="104" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="386" y="104" width="44" height="34" rx="6" style="fill:var(--series-8);fill-opacity:.18;stroke:var(--series-8);stroke-width:1"/><path d="M402 115l12 12m0 -12l-12 12" style="stroke:var(--series-8);stroke-width:2.2;stroke-linecap:round"/><rect x="440" y="104" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="170" y="148" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="224" y="148" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="278" y="148" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="332" y="148" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="386" y="148" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="440" y="148" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="170" y="192" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="224" y="192" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="278" y="192" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="332" y="192" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="386" y="192" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><rect x="440" y="192" width="44" height="34" rx="6" style="fill:var(--grid);stroke:var(--axis);stroke-width:1"/><text x="156" y="82" text-anchor="end" style="fill:var(--text-primary);font-size:13px;">Review</text><text x="156" y="126" text-anchor="end" style="fill:var(--text-primary);font-size:13px;">Fix</text><text x="156" y="170" text-anchor="end" style="fill:var(--text-primary);font-size:13px;">Simplify</text><text x="156" y="214" text-anchor="end" style="fill:var(--text-primary);font-size:13px;">Resolve conflict</text><rect x="164" y="186" width="326" height="46" rx="12" style="fill:var(--series-1);fill-opacity:.09;stroke:var(--series-1);stroke-opacity:0.6;stroke-width:1.2"/><rect x="380" y="52" width="56" height="182" rx="12" style="fill:var(--series-7);fill-opacity:.09;stroke:var(--series-7);stroke-opacity:0.6;stroke-width:1.2"/><rect x="560" y="52" width="220" height="182" rx="12" style="fill:var(--series-3);fill-opacity:.09;stroke:var(--series-3);stroke-opacity:0.6;stroke-width:1.2"/><text x="576" y="76" text-anchor="start" style="fill:var(--text-primary);font-size:14px;font-weight:600;">Troubleshooting guide</text><rect x="572" y="88" width="196" height="28" rx="8" style="fill:var(--surface-1);stroke:var(--series-3);stroke-opacity:0.35;stroke-width:1.2"/><text x="582" y="107" text-anchor="start" style="fill:var(--text-primary);font-size:13px;">A machine out of disk</text><rect x="572" y="124" width="196" height="28" rx="8" style="fill:var(--surface-1);stroke:var(--series-3);stroke-opacity:0.35;stroke-width:1.2"/><text x="582" y="143" text-anchor="start" style="fill:var(--text-primary);font-size:13px;">A session left files behind</text><rect x="572" y="160" width="196" height="28" rx="8" style="fill:var(--surface-1);stroke:var(--series-3);stroke-opacity:0.35;stroke-width:1.2"/><text x="582" y="179" text-anchor="start" style="fill:var(--text-primary);font-size:13px;">A branch that won&#x27;t move</text><rect x="572" y="196" width="196" height="28" rx="8" style="fill:var(--surface-1);stroke:var(--series-3);stroke-opacity:0.35;stroke-width:1.2"/><text x="582" y="215" text-anchor="start" style="fill:var(--text-primary);font-size:13px;">…</text><text x="170" y="266" text-anchor="start" style="fill:var(--series-1);font-size:15px;font-weight:700">Horizontal</text><text x="170" y="284" text-anchor="start" style="fill:var(--text-secondary);font-size:13px;">one kind of session,</text><text x="170" y="302" text-anchor="start" style="fill:var(--text-secondary);font-size:13px;">every landing</text><text x="408.0" y="266" text-anchor="middle" style="fill:var(--series-7);font-size:15px;font-weight:700">Vertical</text><text x="408.0" y="284" text-anchor="middle" style="fill:var(--text-secondary);font-size:13px;">one landing that</text><text x="408.0" y="302" text-anchor="middle" style="fill:var(--text-secondary);font-size:13px;">went wrong</text><text x="670.0" y="266" text-anchor="middle" style="fill:var(--series-3);font-size:15px;font-weight:700">Guide</text><text x="670.0" y="284" text-anchor="middle" style="fill:var(--text-secondary);font-size:13px;">every failure</text><text x="670.0" y="302" text-anchor="middle" style="fill:var(--text-secondary);font-size:13px;">we wrote down</text><path d="M230 312C230 338 330 328 340 355" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#lp-arrow)"/><path d="M408.0 312C408.0 338 440 328 440 355" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#lp-arrow)"/><path d="M670.0 312C670.0 338 550 328 540 355" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#lp-arrow)"/><rect x="250" y="358" width="380" height="58" rx="12" style="fill:var(--series-4);fill-opacity:.09;stroke:var(--series-4);stroke-opacity:0.6;stroke-width:1.2"/><text x="440" y="383" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:600;">One proposal format, and I approve or decline</text><text x="440" y="403" text-anchor="middle" style="fill:var(--text-secondary);font-size:13px;">then a fix branch, landed by the queue</text></svg></div></div>
+<p><strong>The vertical loop</strong> follows one landing from top to bottom. After a landing with a failed try, a machine problem
+or a stuck branch, a small model (Haiku) files it against the list. Each entry has a name, how many landings hit it,
+what it cost, and the change that would settle it. A script keeps the counts and removes an entry no landing has hit
+for a week. Every couple of days a larger model (Opus) took the costliest entry and fixed it on a branch. Those branches removed 14 problems from the list.</p>
+<p><strong>The horizontal loop</strong> ignores landings. A script condenses each session's transcript into its steps, and a small
+model scores the steps against that session's instructions. Every finding has to quote the transcript, or it is
+dropped. Once a week a larger model groups the findings into patterns. The loop has judged 2,800 sessions.</p>
+<p><strong>The guide loop</strong> reads what I wrote down. Each time the queue failed in a way that needed explaining, the fix came
+with a new paragraph in the guide, which grew from 4,764 words to 9,945 in 21 days.
+Rereading it by hand kept showing me problems the other loops had missed, because both treat a documented workaround
+as handled: the list drops a problem nobody hit this week, and a session that follows the workaround scores well. So
+this loop treats each guide entry as a bug report. Each week it matches entries to the queue's failure records, counts
+how often each failure happened and how many hours of work it held up, and proposes changes for the biggest, up to
+six at a time. An entry is deleted only by an approved change that makes its failure impossible, and I'll measure
+the loop by how many are.</p>
+<p>Its first run found 138 failures described in the guide and proposed six changes. I
+approved three, which landed within two days, and declined three, each with a reason. None deletes an
+entry yet; each narrows one.</p>
+<div class="table-wrap"><table><caption>What each loop reads, what it finds, and what it misses</caption><thead><tr><th>Loop</th><th>Reads</th><th>Finds</th><th>Misses</th></tr></thead><tbody><tr><td>Vertical</td><td>Each landing that went wrong</td><td>What failed, and what it cost</td><td>A session that worked badly and still passed</td></tr><tr><td>Horizontal</td><td>Every session of one kind</td><td>Habits, whether or not anything failed</td><td>Anything outside a session, such as a full disk</td></tr><tr><td>Guide</td><td>The troubleshooting guide, entry by entry</td><td>Failures given a workaround, not a fix</td><td>A failure nobody has written down</td></tr></tbody></table></div>
+<p>They stay separate loops because they work on different units at different times: one landing as it merges, one
+session within a day, the guide once a week.</p>
+<h2 id="round" data-label="One fix, end to end">One fix, from finding to landing</h2>
+<p>The horizontal loop's clearest find was in sessions that had passed. While a test run finished in the background,
+they kept checking on it or searched for a tool to wait with, when ending their turn would have done it. Nothing
+failed, so the vertical loop had nothing to file.</p>
+<p>Before proposing a change, the loop ran its rule over past sessions: 381 of 1,612 had waited this
+way, across 5 kinds of session. The proposal, with project names removed and long parts cut:</p>
+<pre class="proposal"><code>5 kinds of session: Background work waited on with sleep, polling loops, or searches for a wait tool
+what goes wrong: The prompts ban watchers but never say how a session with no one at the terminal waits. Sessions don&#x27;t know that ending their turn is the wait and that the notice starts the next turn, so they search for a wait tool, poll the task output files, or spend a no-op turn.
+seen: […] Opus held 7 of 8 sampled (partly)
+finding and verifying it cost $1.58
+the change: Tell every session that it waits on background work by ending its turn, and that the completion notice resumes it. Take the wait tool away from those sessions. Record, without refusing, sessions that poll […]
+replayed on the queue&#x27;s history: of 1612 past actions, it would have refused 0 that were correct and caught 381 failures</code></pre>
+<p>&quot;Held 7 of 8&quot; means a larger model reread eight flagged sessions and agreed on seven. &quot;Actions&quot; and &quot;failures&quot; are
+the format's words: here, sessions and sessions that polled. I approved it, and the change
+landed in two parts, on 18 and 21 Nov: new instructions, then code that removes the waiting tool and records any
+session that still polls. In the five days since, that record on the Linux server shows
+75 of 896 sessions polling (8%), against 24% in the replay.
+The two counts use slightly different rules, so the comparison is rough, and the share rose late in the week. I don't know yet what the polling cost.</p>
+<h2 id="gate" data-label="I approve every change">I approve every change</h2>
+<p>I don't want a model editing the rules it is judged by, so every loop ends in a proposal like that one, or will: the
+vertical loop is paused until it does. Only I can
+answer, at a terminal, and a batch takes me a couple of minutes. That is quick because each proposal carries its evidence. A rule that would refuse work also gets a replay, and I
+trust that more than my reading. The horizontal loop once proposed refusing a certain kind of conflict
+resolution, and it looked right to me. On replay it would have sent back one resolution in five, nearly all of them
+correct, so I declined it. So far I have approved 9 proposals and declined 5. A declined
+one isn't proposed again unless its numbers get worse.</p>
+<h2 id="own-failures" data-label="The loops failed too">The loops failed too</h2>
+<ul>
+<li>The vertical loop had no approval step until I paused it on 20 Nov. Its fixes got the queue's ordinary review, and
+it also edited the list it worked from. I saw no harm come of it, but the model was grading its own work.</li>
+<li>The horizontal loop judged stale sessions. It took the oldest first under a daily budget, and on the two busiest
+machines it fell behind: on 22 Nov the Linux server's newest judged session was nine days old. It
+now starts with the newest, and the server has caught up.</li>
+</ul>
+<h2 id="so-far" data-label="What it adds up to">What it adds up to so far</h2>
+<p>Through 27 Nov, 278 landings changed the queue itself. I started
+253 of them from my own coding sessions, the queue's fixes of flaky tests and failed checks made up
+16, and the loops opened 9. (They merged 14
+branches in all: I landed three by hand, and two didn't change the queue.) The stuck rate was 21% over the five weeks, and I
+can't yet tell a trend in it from noise.</p>
+<p>Reading the transcripts and the guide has cost about $38 at list prices. I haven't
+counted the vertical loop's fix branches.</p>
+<p>I'll call it working when the stuck rate falls and guide entries start being deleted, and I'll report both.</p>
+<h2 id="build" data-label="If you build one">If you build one</h2>
+<p>Start with the vertical loop. It needs only a record of each failed run and the list.</p>
+<ul>
+<li>Keep the lists and counts in code. The model reports what it saw, and the code decides what is still a problem.</li>
+<li>Make every finding quote its evidence.</li>
+<li>Run a new rule over your history before it refuses anything.</li>
+<li>Approve every change yourself, including changes to the loops.</li>
+<li>Read your own troubleshooting notes. Every workaround in them is a failure you agreed to keep.</li>
+</ul>
+
+<footer class="stamp">Built 2026-11-27 · e92214ef</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>
+</div>
+<script>
+// html-artifact base behavior. The page reads fine without it: links, tables and SVG need no JS.
+(() => {
+  const root = document.documentElement;
+
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+  });
+
+  const tip = document.getElementById('tip');
+  const showTip = e => {
+    const node = e.target.closest('[data-tip]');
+    if (!node) return;
+    tip.textContent = node.dataset.tip;
+    tip.style.display = 'block';
+    let x = e.clientX, y = e.clientY;
+    if (x === undefined) { const b = node.getBoundingClientRect(); x = b.right; y = b.top; }
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 8)) + 'px';
+  };
+  const hideTip = () => { tip.style.display = 'none'; };
+  for (const node of document.querySelectorAll('[data-tip]')) {
+    node.addEventListener('pointermove', showTip); node.addEventListener('focus', showTip);
+    node.addEventListener('pointerleave', hideTip); node.addEventListener('blur', hideTip);
+  }
+
+  // The zoom viewer shows a figure's image, or a copy of a chart or diagram whose text the page has shrunk.
+  const lb = document.getElementById('lightbox'), lbStage = document.getElementById('lb-stage');
+  const lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  const view = { s: 1, fit: 1, x: 0, y: 0, w: 0, h: 0 };
+  let lbFrom = null, lbEl = lbImg, drag = null, dragged = false;
+  function lbPlace() {
+    const W = lbStage.clientWidth, H = lbStage.clientHeight, w = view.w * view.s, h = view.h * view.s;
+    view.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, view.x));
+    view.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, view.y));
+    lbEl.style.width = w + 'px'; lbEl.style.height = h + 'px';
+    lbEl.style.transform = `translate(${view.x}px,${view.y}px)`;
+    lbEl.style.cursor = view.s > view.fit ? (drag ? 'grabbing' : 'grab') : 'zoom-in';
+  }
+  // s is screen px per native px; the point under (cx, cy) stays put.
+  function lbZoom(s, cx, cy) {
+    s = Math.min(Math.max(s, view.fit), 8);
+    view.x = cx - (cx - view.x) * s / view.s; view.y = cy - (cy - view.y) * s / view.s; view.s = s;
+    lbPlace();
+  }
+  const lbFit = () => { view.fit = Math.min(1, (lbStage.clientWidth - 32) / view.w, (lbStage.clientHeight - 32) / view.h); };
+  const stagePt = e => { const b = lbStage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const onSubject = e => lbEl.contains(e.target);
+  function lbOpen(from) {
+    lbFrom = from;
+    let cap = [];
+    if (from.localName === 'img') {
+      view.w = from.naturalWidth; view.h = from.naturalHeight;
+      lbImg.src = from.src; lbImg.alt = from.alt; lbEl = lbImg;
+      const fc = from.closest('figure').querySelector('figcaption');
+      if (fc) cap = [...fc.childNodes];
+    } else {
+      // Native size is the viewBox: the size the chart's text was drawn for.
+      const vb = from.viewBox.baseVal;
+      view.w = vb.width; view.h = vb.height;
+      lbEl = from.cloneNode(true);
+      // The copy carries no listeners, so its marks shouldn't take focus either.
+      for (const n of [lbEl, ...lbEl.querySelectorAll('[tabindex]')]) n.removeAttribute('tabindex');
+      // Mermaid caps its SVG at native width inline, which would stop the zoom there.
+      lbEl.style.maxWidth = 'none';
+      lbEl.classList.add('lb-svg');
+      lbStage.append(lbEl);
+      lbImg.hidden = true;
+      const card = from.closest('.card');
+      if (card) cap = [...card.querySelectorAll(':scope > .card-title, :scope > .cap')];
+    }
+    lbCap.replaceChildren(...cap.map(n => n.cloneNode(true)));
+    lb.showModal(); lbFit(); view.s = view.fit; lbPlace();
+  }
+  const openOnKey = (el) => el.addEventListener('keydown', e => {
+    // without preventDefault, Enter's keypress clicks the close button showModal just focused
+    if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lbOpen(el); }
+  });
+  for (const img of document.querySelectorAll('figure img')) {
+    img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
+    img.addEventListener('click', () => lbOpen(img));
+    openOnKey(img);
+  }
+  // Charts and diagrams zoom only while drawn smaller than native, i.e. while their text is shrunk.
+  const shrunk = svg => svg.viewBox.baseVal && svg.viewBox.baseVal.width > svg.getBoundingClientRect().width + 1;
+  const zoomables = [...document.querySelectorAll('main .card svg, main .diagram svg')].filter(s => !s.parentElement.closest('svg'));
+  function markZoomable() {
+    for (const svg of zoomables) {
+      const on = shrunk(svg);
+      svg.classList.toggle('zoomable', on);
+      if (on) svg.setAttribute('tabindex', '0'); else svg.removeAttribute('tabindex');
+    }
+  }
+  for (const svg of zoomables) {
+    svg.addEventListener('click', () => { if (svg.classList.contains('zoomable')) lbOpen(svg); });
+    openOnKey(svg);
+  }
+  markZoomable();
+  lbStage.addEventListener('click', e => { if (onSubject(e) && !dragged) lbZoom(view.s > view.fit ? view.fit : Math.max(1, 2 * view.fit), ...stagePt(e)); });
+  lbStage.addEventListener('pointerdown', e => {
+    if (!onSubject(e) || view.s <= view.fit) return;
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+    // On the subject, not the stage: the click that follows goes to the capturing element, and a click on the
+    // stage is a click on the backdrop.
+    lbEl.setPointerCapture(e.pointerId); lbPlace();
+  });
+  lbStage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    dragged ||= Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4;
+    view.x += e.clientX - drag.x; view.y += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    lbPlace();
+  });
+  for (const t of ['pointerup', 'pointercancel']) lbStage.addEventListener(t, () => { if (drag) { drag = null; lbPlace(); } });
+  lb.addEventListener('pointerdown', () => { dragged = false; });
+  // Everything but the subject and its caption is backdrop.
+  lb.addEventListener('click', e => { if (!dragged && !onSubject(e) && !lbCap.contains(e.target)) lb.close(); });
+  lb.addEventListener('wheel', e => { e.preventDefault(); lbZoom(view.s * Math.exp(-e.deltaY / 400), ...stagePt(e)); }, { passive: false });
+  lb.addEventListener('close', () => {
+    if (lbEl !== lbImg) { lbEl.remove(); lbEl = lbImg; lbImg.hidden = false; }
+    if (lbFrom) lbFrom.focus();
+  });
+  document.getElementById('lb-close').addEventListener('click', () => lb.close());
+  addEventListener('resize', () => {
+    markZoomable();
+    if (!lb.open) return;
+    const atFit = view.s === view.fit;
+    lbFit(); view.s = atFit ? view.fit : Math.max(view.s, view.fit); lbPlace();
+  });
+
+  // A table wider than its column scrolls sideways, and nothing else on screen says so: graders and readers took
+  // the cut-off columns for missing ones.
+  const wraps = [...document.querySelectorAll('main .table-wrap')].map(w => {
+    const hint = document.createElement('p');
+    hint.className = 'scroll-hint'; hint.hidden = true;
+    hint.textContent = `Scroll sideways for all ${w.querySelectorAll('thead th').length} columns →`;
+    w.before(hint);
+    return [w, hint];
+  });
+  const markWide = () => { for (const [w, hint] of wraps) hint.hidden = !(w.scrollWidth > w.clientWidth + 1); };
+  markWide();
+  addEventListener('resize', markWide);
+  // toggle doesn't bubble; a table in a closed fold has no width until it opens.
+  document.addEventListener('toggle', markWide, true);
+
+  // On a narrow screen the contents are a menu (base.css sets --menu): picking an entry closes it. On a wide one
+  // they are a sidebar that stays open.
+  const menu = document.querySelector('nav.toc details');
+  const isMenu = () => getComputedStyle(menu).getPropertyValue('--menu').trim() === '1';
+  let wasMenu = isMenu();
+  menu.querySelector('summary').addEventListener('click', e => { if (!isMenu()) e.preventDefault(); });
+  menu.addEventListener('click', e => { if (isMenu() && e.target.closest('a')) menu.open = false; });
+  addEventListener('resize', () => {
+    const now = isMenu();
+    if (now !== wasMenu) { menu.open = !now; wasMenu = now; }
+  });
+
+  // Highlight the contents entry of the last heading scrolled past the top third of the window.
+  const links = new Map([...document.querySelectorAll('nav.toc a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const heads = [...links.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  function markCurrent() {
+    let cur = heads[0];
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight / 3) cur = h;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1];
+    for (const a of links.values()) a.classList.remove('current');
+    if (!cur) return;
+    const a = links.get(cur.id);
+    a.classList.add('current');
+    // A sidebar taller than the window scrolls on its own; keep the reader's place in view.
+    const nav = a.closest('nav.toc');
+    if (nav.scrollHeight > nav.clientHeight) {
+      const n = nav.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.top < n.top + 40 || b.bottom > n.bottom - 40) nav.scrollTop += b.top - n.top - nav.clientHeight / 3;
+    }
+  }
+  if (heads.length) {
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; markCurrent(); }); }
+    }, { passive: true });
+    markCurrent();
+  }
+})();
+</script>
+</body>
+</html>
