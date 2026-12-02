@@ -5,10 +5,18 @@
   <id>https://gdevos010.github.io/</id>
   <link href="https://gdevos010.github.io/" />
   <link rel="self" href="https://gdevos010.github.io/feed.xml" />
-  <updated>2026-11-28T00:00:00Z</updated>
+  <updated>2026-12-01T00:00:00Z</updated>
   <author>
     <name>Greg DeVosNouri</name>
   </author>
+  <entry>
+    <title>The dashboard I watch my AI merge queue with is now public</title>
+    <id>https://gdevos010.github.io/dashboard.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/dashboard.html" />
+    <published>2026-12-01T00:00:00Z</published>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>A read-only copy of the page I watch the queue on, refreshed once a day, with the branch names replaced: what each machine is doing, where the time and money go, and every prompt.</summary>
+  </entry>
   <entry>
     <title>Three loops propose fixes to my AI merge queue. Here is what each one can't see.</title>
     <id>https://gdevos010.github.io/loops.html</id>
