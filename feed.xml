@@ -5,10 +5,18 @@
   <id>https://gdevos010.github.io/</id>
   <link href="https://gdevos010.github.io/" />
   <link rel="self" href="https://gdevos010.github.io/feed.xml" />
-  <updated>2026-12-01T00:00:00Z</updated>
+  <updated>2026-12-11T00:00:00Z</updated>
   <author>
     <name>Greg DeVosNouri</name>
   </author>
+  <entry>
+    <title>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</title>
+    <id>https://gdevos010.github.io/fixes.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/fixes.html" />
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>My merge queue proposes fixes for its own failures and counts each failure before and after. Seven have landed: one holds up, one left its failure as frequent as before and the count barely saw it, two moved their failure to an earlier step, and three are too rare to tell.</summary>
+  </entry>
   <entry>
     <title>The dashboard I watch my AI merge queue with is now public</title>
     <id>https://gdevos010.github.io/dashboard.html</id>

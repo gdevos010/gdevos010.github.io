@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Fix My Queue Would Have Passed</title>
+<style>
+/* html-artifact base style. Tokens are the dataviz reference palette under its role names; a doc maps its own
+   meanings onto them in its own CSS (--cache: var(--series-1)), never by editing this file. */
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+}
+
+html, body { margin: 0; }
+html { scroll-padding-top: 16px; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-columns: 220px minmax(0, 900px); justify-content: center; gap: 0 40px;
+  padding: 0 24px; box-sizing: border-box;
+}
+main { padding: 32px 0 48px; min-width: 0; }
+h1 { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 44px 0 6px; }
+h3 { font-size: 16px; font-weight: 600; margin: 28px 0 4px; }
+p, ul, ol { margin: 6px 0 10px; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+a { color: var(--series-1); }
+.sub { color: var(--text-secondary); font-size: 14px; }
+code { font-size: 13px; background: var(--grid); padding: 0 4px; border-radius: 3px; }
+pre { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+#theme {
+  float: right; background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer;
+}
+
+nav.toc {
+  position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; box-sizing: border-box;
+  padding: 32px 0 24px; font-size: 13.5px; scrollbar-width: thin;
+  /* A fade at the bottom says the list goes on. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+nav.toc summary {
+  display: block; list-style: none; cursor: default; font-size: 12px; line-height: 28px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;
+}
+nav.toc summary::-webkit-details-marker { display: none; }
+nav.toc ul, nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 0; }
+nav.toc li.group > span {
+  display: block; margin: 14px 0 3px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+nav.toc ol { counter-reset: finding; }
+nav.toc ol a::before {
+  counter-increment: finding; content: counter(finding); display: inline-block; width: 1.4em; color: var(--text-muted);
+  font-weight: 400;
+}
+nav.toc a {
+  display: block; padding: 3px 8px; border-left: 2px solid transparent; color: var(--text-secondary);
+  text-decoration: none; line-height: 1.35;
+}
+nav.toc a:hover { color: var(--text-primary); }
+nav.toc a.current { color: var(--text-primary); border-left-color: var(--series-1); font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.tile .meaning { color: var(--text-secondary); font-size: 13.5px; margin-top: 4px; }
+
+.summary { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 4px 20px 10px; margin: 16px 0; }
+.summary h2 { font-size: 16px; margin: 12px 0 4px; }
+.summary li { margin: 6px 0; }
+.next { border-left: 4px solid var(--series-1); padding: 2px 0 2px 12px; margin: 12px 0 0; font-size: 15px; }
+a.more { white-space: nowrap; font-size: 13.5px; }
+
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+.card-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.read { color: var(--text-secondary); font-size: 13.5px; margin: 0 0 10px; }
+.cap { color: var(--text-secondary); font-size: 13.5px; margin: 10px 0 0; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lk { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps li { counter-increment: step; position: relative; padding-left: 34px; margin: 10px 0; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--series-1); color: #ffffff; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 22px;
+}
+
+.callout { border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 10px 14px; margin: 14px 0; background: var(--surface-1); }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout.note { border-left-color: var(--series-1); }
+.callout.warning { border-left-color: var(--warning); }
+
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--text-secondary); }
+
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 13px; }
+caption { caption-side: top; text-align: left; font-weight: 600; font-size: 14px; color: var(--text-primary); padding-bottom: 4px; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; }
+table.num { font-variant-numeric: tabular-nums; }
+table.num td, table.num th { text-align: right; }
+table.num td:first-child, table.num th:first-child { text-align: left; white-space: nowrap; }
+.table-wrap table td.l, .table-wrap table th.l { text-align: left; }
+.table-wrap table td.r, .table-wrap table th.r { text-align: right; }
+.table-note { color: var(--text-muted); font-size: 13px; }
+.scroll-hint { color: var(--text-muted); font-size: 12.5px; margin: 8px 0 0; }
+.scroll-hint + .table-wrap { margin-top: 2px; }
+details { margin-top: 10px; font-size: 13.5px; }
+details > summary { cursor: pointer; color: var(--text-secondary); }
+details a[download] { display: inline-block; margin-top: 8px; }
+
+svg { display: block; overflow: visible; max-width: 100%; height: auto; }
+svg text { fill: var(--text-muted); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg text.ink { fill: var(--text-secondary); }
+svg text.strong { fill: var(--text-primary); font-weight: 600; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.ref { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.xhair { stroke: var(--text-muted); stroke-width: 1; opacity: 0; }
+.xcol:hover .xhair, .xcol:focus .xhair { opacity: 1; }
+.xcol:focus { outline: none; }
+.bar:hover, [data-tip]:not(.xcol):hover { filter: brightness(1.12); }
+[data-tip]:not(.xcol):focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+.diagram { overflow-x: auto; }
+.diagram svg { margin: 0 auto; }
+.d-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .d-dark { display: block; }
+  :root:where(:not([data-theme="light"])) .d-light { display: none; }
+}
+:root[data-theme="dark"] .d-dark { display: block; }
+:root[data-theme="dark"] .d-light { display: none; }
+
+figure { margin: 10px 0 0; }
+figure img { width: 100%; border-radius: 6px; display: block; cursor: zoom-in; }
+figcaption { color: var(--text-secondary); font-size: 13.5px; margin-top: 6px; }
+
+#tip {
+  position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 6px 10px; font-size: 13px; display: none; z-index: 10; max-width: 320px; white-space: pre-line;
+}
+
+#lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--text-primary); }
+#lightbox[open] { display: flex; flex-direction: column; }
+#lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; font-size: 13px; color: var(--text-muted); }
+#lb-bar button { background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+#lb-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#lb-img, #lb-stage > .lb-svg { position: absolute; left: 0; top: 0; max-width: none; user-select: none; touch-action: none; }
+#lb-stage > .lb-svg { background: var(--surface-1); }
+svg.zoomable { cursor: zoom-in; }
+#lb-cap { color: var(--text-secondary); font-size: 13.5px; padding: 8px 16px 14px; }
+
+footer.stamp { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; }
+
+@media (max-width: 1100px) {
+  /* flow-root keeps the nav's top margin inside the root, so the page color reaches the top. */
+  .viz-root { display: flow-root; padding: 0 16px; }
+  main { max-width: 900px; margin: 0 auto; padding-top: 16px; }
+  nav.toc {
+    --menu: 1;
+    position: static; max-height: none; max-width: 900px; margin: 16px auto 0; padding: 12px 16px; mask-image: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  }
+  /* With scripts, a bar across the top that the page scrolls under, and the contents a menu that opens from it,
+     so the title and summary are the first screen. */
+  html.js { scroll-padding-top: 60px; }
+  .js nav.toc {
+    position: sticky; top: 0; z-index: 5; max-width: none; max-height: 80vh; margin: 0 -16px; padding: 8px 16px;
+    border-width: 0 0 1px; border-radius: 0;
+  }
+  .js nav.toc summary {
+    display: list-item; list-style: disclosure-closed inside; cursor: pointer; font-size: 13px; margin: 0;
+    color: var(--text-secondary);
+  }
+  .js nav.toc details[open] > summary { list-style-type: disclosure-open; margin-bottom: 6px; }
+}
+</style>
+<style>.viz-root { --all: var(--series-1); --flake: var(--series-2); --exc: var(--series-8); --waiting: var(--series-7); }</style>
+<link rel="alternate" type="application/atom+xml" title="Software factory notes" href="feed.xml">
+<style>.site { display: flex; align-items: center; gap: 16px; color: var(--text-secondary); font-size: 14px; margin: 0 0 20px; }
+.site .github { margin-left: auto; display: flex; color: var(--text-secondary); }
+.site .github:hover { color: var(--text-primary); }
+.site .github svg { width: 22px; height: 22px; fill: currentColor; }
+.site-nav { margin-top: 56px; font-size: 14px; }
+.site-nav .turn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.site-nav .turn a { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); text-decoration: none; font-size: 16px; font-weight: 600; }
+.site-nav .turn a:hover { border-color: var(--series-1); }
+.site-nav .turn small { display: block; margin-bottom: 4px; color: var(--text-secondary); font-size: 13px; font-weight: 400; }
+.site-nav .turn .next { grid-column: 2; text-align: right; }
+.site-nav .all { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+@media (max-width: 600px) { .site-nav .turn { grid-template-columns: 1fr; } .site-nav .turn .next { grid-column: 1; } }
+.posts { list-style: none; padding: 0; margin: 32px 0 0; }
+.posts > li { margin: 0 0 56px; }
+.posts h3 { margin: 2px 0 6px; font-size: 22px; }
+.posts p { margin: 0 0 4px; }
+.posts .card { margin-top: 16px; }
+.posts .when, .posts .with { color: var(--text-secondary); font-size: 14px; }</style>
+</head>
+<body>
+<div class="viz-root">
+<nav class="toc" aria-label="Contents"><button id="theme" type="button">Light / dark</button><details open hidden><summary>Contents</summary><ul></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
+<main>
+<div class="site"><span><a href="index.html">Software factory notes</a> · 11 Dec 2026</span><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
+<h1>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</h1>
+<p class="sub">Seven fixes my queue proposed for itself, each failure counted before and after, from 21 days of records</p>
+
+
+
+<p>My <a href="merge-queue.html">merge queue</a> lands the branches my AI coding sessions write, and it records everything that
+goes wrong on the way. It runs on three machines, one of them a server, and reviews each branch before it lands.
+Every three days a job I call the guide loop reads those records beside the queue's
+troubleshooting guide. For a failure the guide only explains, it proposes a code change that would stop it. I
+approve each proposal before anything is built. (<a href="loops.html">An earlier post</a> has the details.)</p>
+<p>Seven of its fixes have landed since 25 Nov. The loop also grades them. It counts each failure
+before and after its fix, reopens the failure if it counts three after the fix, and calls the failure gone
+after 28 days with none. One fix left the most frequent of those failures as frequent as before, and
+the loop counted four. Those four had nothing to do with the fix, and without them its
+count would have been none. So I changed how it counts.</p>
+<p><strong>The fix that left its failure as frequent as before.</strong> The queue sends some checks to cloud machines. When a check can't be sent, or
+doesn't start or answer in time, the queue's own server takes it back and runs it itself, one at a time. That is
+the failure, and the loop counts it by branch and day: a branch with three checks taken back on a Tuesday counts
+once, and once more if it has another on the Wednesday. Counted that way, it happened 166 times in
+13 days, more than any other failure with a fix. Most were sends that failed on a dropped
+connection, so the loop proposed sending a second time. I approved it, and it landed on 1 Dec.</p>
+<p>The loop recognizes a failure only by its error text, which it matches against a list written when the fix was
+proposed. By that list, the failure happened four times in the next 3.7 days. I counted
+the same way, by branch and day, but took every record of a check taken back, whatever its text. That count
+is 48.</p>
+<p>Counted my way, the days before the fix hold 168. The server started 723 runs of these
+checks in those days and 211 in the days after (wherever each run ended up), so the
+failure came 23 times for every 100 runs before the fix and 23 after it. (A branch can
+have several runs in a day and counts once, so this is a rate to compare, not a share of runs.) The fix changed
+the error and left the failure where it was: before it, nearly all the failed sends were dropped connections,
+and after it, nearly all were timeouts. I can't tell from the records whether the second send turned one into
+the other, or dropped connections stopped just as timeouts began.</p>
+<div class="card"><h4 class="card-title">Branches with a check the server took back from cloud machines, by day</h4><p class="read">Each dot is one day's count. The dashed lines are when each fix landed: the loop's on 1 Dec (fix 1) and the second on 5 Dec (fix 2).</p><div class="legend"><span><i class="lk" style="background:var(--series-1)"></i>With an error text on the loop&#x27;s first list</span><span><i class="lk" style="background:var(--series-2)"></i>With any other error text</span></div><svg viewBox="0 0 640 230" role="img" aria-label="branches with a check taken back, by day, before and after the fix landed" xmlns="http://www.w3.org/2000/svg"><line class="grid" x1="44" x2="624" y1="190" y2="190"/><text x="38" y="190" dy="0.32em" text-anchor="end">0</text><line class="grid" x1="44" x2="624" y1="143" y2="143"/><text x="38" y="143" dy="0.32em" text-anchor="end">10</text><line class="grid" x1="44" x2="624" y1="95.9" y2="95.9"/><text x="38" y="95.9" dy="0.32em" text-anchor="end">20</text><line class="grid" x1="44" x2="624" y1="48.9" y2="48.9"/><text x="38" y="48.9" dy="0.32em" text-anchor="end">30</text><text x="57.2" y="206" text-anchor="middle">18 Nov</text><text x="136.3" y="206" text-anchor="middle">21 Nov</text><text x="215.4" y="206" text-anchor="middle">24 Nov</text><text x="294.5" y="206" text-anchor="middle">27 Nov</text><text x="373.5" y="206" text-anchor="middle">30 Nov</text><text x="452.6" y="206" text-anchor="middle">3 Dec</text><text x="531.7" y="206" text-anchor="middle">6 Dec</text><text x="610.8" y="206" text-anchor="middle">9 Dec</text><line class="axis" x1="44" x2="624" y1="190" y2="190"/><text class="ink" x="44" y="12" text-anchor="start">branches with a check taken back</text><line class="ref" x1="391.2" x2="391.2" y1="16" y2="190"/><text class="ink" x="396.2" y="30" text-anchor="start">fix 1</text><line class="ref" x1="493.9" x2="493.9" y1="16" y2="190"/><text class="ink" x="488.9" y="30" text-anchor="end">fix 2</text><path d="M57.2,190 L83.5,166.5 L109.9,171.2 L136.3,157.1 L162.6,138.3 L189,133.6 L215.4,175.9 L241.7,110.1 L268.1,128.9 L294.5,114.8 L320.8,34.8 L347.2,114.8 L373.5,72.4 L399.9,166.5 L426.3,190 L452.6,190 L479,180.6 L505.4,180.6 L531.7,190 L558.1,190 L584.5,190 L610.8,190" style="fill:none;stroke:var(--series-1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><path d="M57.2,190 L83.5,190 L109.9,190 L136.3,185.3 L162.6,190 L189,190 L215.4,190 L241.7,190 L268.1,190 L294.5,190 L320.8,190 L347.2,190 L373.5,185.3 L399.9,53.6 L426.3,138.3 L452.6,166.5 L479,180.6 L505.4,175.9 L531.7,185.3 L558.1,175.9 L584.5,180.6 L610.8,171.2" style="fill:none;stroke:var(--series-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><circle cx="57.2" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="83.5" cy="166.5" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="109.9" cy="171.2" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="136.3" cy="157.1" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="162.6" cy="138.3" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="189" cy="133.6" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="215.4" cy="175.9" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="241.7" cy="110.1" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="268.1" cy="128.9" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="294.5" cy="114.8" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="320.8" cy="34.8" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="347.2" cy="114.8" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="373.5" cy="72.4" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="399.9" cy="166.5" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="426.3" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="452.6" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="479" cy="180.6" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="505.4" cy="180.6" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="531.7" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="558.1" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="584.5" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="610.8" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="57.2" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="83.5" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="109.9" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="136.3" cy="185.3" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="162.6" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="189" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="215.4" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="241.7" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="268.1" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="294.5" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="320.8" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="347.2" cy="190" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="373.5" cy="185.3" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="399.9" cy="53.6" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="426.3" cy="138.3" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="452.6" cy="166.5" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="479" cy="180.6" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="505.4" cy="175.9" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="531.7" cy="185.3" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="558.1" cy="175.9" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="584.5" cy="180.6" r="3" style="fill:var(--series-2);fill-opacity:1"/><circle cx="610.8" cy="171.2" r="3" style="fill:var(--series-2);fill-opacity:1"/><g class="xcol" data-tip="18 Nov
+0 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="44" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="57.2" x2="57.2" y1="16" y2="190"/></g><g class="xcol" data-tip="19 Nov
+5 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="70.4" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="83.5" x2="83.5" y1="16" y2="190"/></g><g class="xcol" data-tip="20 Nov
+4 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="96.7" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="109.9" x2="109.9" y1="16" y2="190"/></g><g class="xcol" data-tip="21 Nov
+7 · with a listed error text
+1 · with another error text" tabindex="0"><rect x="123.1" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="136.3" x2="136.3" y1="16" y2="190"/></g><g class="xcol" data-tip="22 Nov
+11 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="149.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="162.6" x2="162.6" y1="16" y2="190"/></g><g class="xcol" data-tip="23 Nov
+12 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="175.8" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="189" x2="189" y1="16" y2="190"/></g><g class="xcol" data-tip="24 Nov
+3 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="202.2" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="215.4" x2="215.4" y1="16" y2="190"/></g><g class="xcol" data-tip="25 Nov
+17 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="228.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="241.7" x2="241.7" y1="16" y2="190"/></g><g class="xcol" data-tip="26 Nov
+13 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="254.9" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="268.1" x2="268.1" y1="16" y2="190"/></g><g class="xcol" data-tip="27 Nov
+16 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="281.3" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="294.5" x2="294.5" y1="16" y2="190"/></g><g class="xcol" data-tip="28 Nov
+33 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="307.6" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="320.8" x2="320.8" y1="16" y2="190"/></g><g class="xcol" data-tip="29 Nov
+16 · with a listed error text
+0 · with another error text" tabindex="0"><rect x="334" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="347.2" x2="347.2" y1="16" y2="190"/></g><g class="xcol" data-tip="30 Nov
+25 · with a listed error text
+1 · with another error text" tabindex="0"><rect x="360.4" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="373.5" x2="373.5" y1="16" y2="190"/></g><g class="xcol" data-tip="1 Dec
+5 · with a listed error text
+29 · with another error text" tabindex="0"><rect x="386.7" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="399.9" x2="399.9" y1="16" y2="190"/></g><g class="xcol" data-tip="2 Dec
+0 · with a listed error text
+11 · with another error text" tabindex="0"><rect x="413.1" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="426.3" x2="426.3" y1="16" y2="190"/></g><g class="xcol" data-tip="3 Dec
+0 · with a listed error text
+5 · with another error text" tabindex="0"><rect x="439.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="452.6" x2="452.6" y1="16" y2="190"/></g><g class="xcol" data-tip="4 Dec
+2 · with a listed error text
+2 · with another error text" tabindex="0"><rect x="465.8" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="479" x2="479" y1="16" y2="190"/></g><g class="xcol" data-tip="5 Dec
+2 · with a listed error text
+3 · with another error text" tabindex="0"><rect x="492.2" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="505.4" x2="505.4" y1="16" y2="190"/></g><g class="xcol" data-tip="6 Dec
+0 · with a listed error text
+1 · with another error text" tabindex="0"><rect x="518.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="531.7" x2="531.7" y1="16" y2="190"/></g><g class="xcol" data-tip="7 Dec
+0 · with a listed error text
+3 · with another error text" tabindex="0"><rect x="544.9" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="558.1" x2="558.1" y1="16" y2="190"/></g><g class="xcol" data-tip="8 Dec
+0 · with a listed error text
+2 · with another error text" tabindex="0"><rect x="571.3" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="584.5" x2="584.5" y1="16" y2="190"/></g><g class="xcol" data-tip="9 Dec
+0 · with a listed error text
+4 · with another error text" tabindex="0"><rect x="597.6" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="610.8" x2="610.8" y1="16" y2="190"/></g></svg><p class="cap">The error texts on the loop's first list all but stop at the first fix, and others take their place. The counts leave out the four hours after each fix, while the machines restarted onto it, here and in the table of all seven fixes. The last day, 9 Dec, is a part day. In the table, the longer list is the loop's list after it began to grow, which the text after this chart explains.</p><div class="table-wrap"><table><thead><tr><th>Period</th><th>Days</th><th>Check runs</th><th>Counted by the loop&#x27;s first list</th><th>By its longer list</th><th>By any error text</th><th>With a failed send</th><th>By any text, per 100 runs</th></tr></thead><tbody><tr><td>Before the first fix</td><td>12.9</td><td>723</td><td>166</td><td>166</td><td>168</td><td>156</td><td>23</td></tr><tr><td>Between the fixes</td><td>3.7</td><td>211</td><td>4</td><td>45</td><td>48</td><td>41</td><td>23</td></tr><tr><td>Since the second fix</td><td>4.5</td><td>129</td><td>0</td><td>0</td><td>13</td><td>0</td><td>10</td></tr></tbody></table></div><a download="cloud-checks-taken-back-by-period.csv" href="data:text/csv;charset=utf-8;base64,UGVyaW9kLERheXMsQ2hlY2sgcnVucyxDb3VudGVkIGJ5IHRoZSBsb29wJ3MgZmlyc3QgbGlzdCxCeSBpdHMgbG9uZ2VyIGxpc3QsQnkgYW55IGVycm9yIHRleHQsV2l0aCBhIGZhaWxlZCBzZW5kLCJCeSBhbnkgdGV4dCwgcGVyIDEwMCBydW5zIgpCZWZvcmUgdGhlIGZpcnN0IGZpeCwxMi45LDcyMywxNjYsMTY2LDE2OCwxNTYsMjMKQmV0d2VlbiB0aGUgZml4ZXMsMy43LDIxMSw0LDQ1LDQ4LDQxLDIzClNpbmNlIHRoZSBzZWNvbmQgZml4LDQuNSwxMjksMCwwLDEzLDAsMTAK">Download CSV (3 rows)</a><details><summary>Table view</summary><div class="table-wrap"><table class="num"><thead><tr><th>Day</th><th>Listed error texts</th><th>Other error texts</th><th>Failed sends among them</th><th>Check runs the server started</th></tr></thead><tbody><tr><td>2026-11-18</td><td>0</td><td>0</td><td>0</td><td>27</td></tr><tr><td>2026-11-19</td><td>5</td><td>0</td><td>3</td><td>39</td></tr><tr><td>2026-11-20</td><td>4</td><td>0</td><td>3</td><td>45</td></tr><tr><td>2026-11-21</td><td>7</td><td>1</td><td>5</td><td>48</td></tr><tr><td>2026-11-22</td><td>11</td><td>0</td><td>10</td><td>52</td></tr><tr><td>2026-11-23</td><td>12</td><td>0</td><td>11</td><td>56</td></tr><tr><td>2026-11-24</td><td>3</td><td>0</td><td>3</td><td>4</td></tr><tr><td>2026-11-25</td><td>17</td><td>0</td><td>16</td><td>31</td></tr><tr><td>2026-11-26</td><td>13</td><td>0</td><td>12</td><td>53</td></tr><tr><td>2026-11-27</td><td>16</td><td>0</td><td>16</td><td>75</td></tr><tr><td>2026-11-28</td><td>33</td><td>0</td><td>33</td><td>83</td></tr><tr><td>2026-11-29</td><td>16</td><td>0</td><td>15</td><td>79</td></tr><tr><td>2026-11-30</td><td>25</td><td>1</td><td>25</td><td>113</td></tr><tr><td>2026-12-01</td><td>5</td><td>29</td><td>33</td><td>103</td></tr><tr><td>2026-12-02</td><td>0</td><td>11</td><td>9</td><td>70</td></tr><tr><td>2026-12-03</td><td>0</td><td>5</td><td>4</td><td>31</td></tr><tr><td>2026-12-04</td><td>2</td><td>2</td><td>2</td><td>34</td></tr><tr><td>2026-12-05</td><td>2</td><td>3</td><td>0</td><td>29</td></tr><tr><td>2026-12-06</td><td>0</td><td>1</td><td>0</td><td>3</td></tr><tr><td>2026-12-07</td><td>0</td><td>3</td><td>0</td><td>44</td></tr><tr><td>2026-12-08</td><td>0</td><td>2</td><td>0</td><td>39</td></tr><tr><td>2026-12-09</td><td>0</td><td>4</td><td>0</td><td>23</td></tr></tbody></table></div><a download="cloud-sends-by-day.csv" href="data:text/csv;charset=utf-8;base64,RGF5LExpc3RlZCBlcnJvciB0ZXh0cyxPdGhlciBlcnJvciB0ZXh0cyxGYWlsZWQgc2VuZHMgYW1vbmcgdGhlbSxDaGVjayBydW5zIHRoZSBzZXJ2ZXIgc3RhcnRlZAoyMDI2LTExLTE4LDAsMCwwLDI3CjIwMjYtMTEtMTksNSwwLDMsMzkKMjAyNi0xMS0yMCw0LDAsMyw0NQoyMDI2LTExLTIxLDcsMSw1LDQ4CjIwMjYtMTEtMjIsMTEsMCwxMCw1MgoyMDI2LTExLTIzLDEyLDAsMTEsNTYKMjAyNi0xMS0yNCwzLDAsMyw0CjIwMjYtMTEtMjUsMTcsMCwxNiwzMQoyMDI2LTExLTI2LDEzLDAsMTIsNTMKMjAyNi0xMS0yNywxNiwwLDE2LDc1CjIwMjYtMTEtMjgsMzMsMCwzMyw4MwoyMDI2LTExLTI5LDE2LDAsMTUsNzkKMjAyNi0xMS0zMCwyNSwxLDI1LDExMwoyMDI2LTEyLTAxLDUsMjksMzMsMTAzCjIwMjYtMTItMDIsMCwxMSw5LDcwCjIwMjYtMTItMDMsMCw1LDQsMzEKMjAyNi0xMi0wNCwyLDIsMiwzNAoyMDI2LTEyLTA1LDIsMywwLDI5CjIwMjYtMTItMDYsMCwxLDAsMwoyMDI2LTEyLTA3LDAsMywwLDQ0CjIwMjYtMTItMDgsMCwyLDAsMzkKMjAyNi0xMi0wOSwwLDQsMCwyMwo=">Download CSV (22 rows)</a></details><details><summary>Every failed send&#x27;s error record, by kind</summary><div class="table-wrap"><table class="num"><thead><tr><th>The error recorded</th><th>Before the first fix</th><th>Between the fixes</th><th>Since the second</th></tr></thead><tbody><tr><td>A dropped connection</td><td>332</td><td>7</td><td>0</td></tr><tr><td>A timeout</td><td>7</td><td>68</td><td>0</td></tr><tr><td>No error named</td><td>16</td><td>0</td><td>0</td></tr></tbody></table></div><a download="cloud-send-errors-by-kind.csv" href="data:text/csv;charset=utf-8;base64,VGhlIGVycm9yIHJlY29yZGVkLEJlZm9yZSB0aGUgZmlyc3QgZml4LEJldHdlZW4gdGhlIGZpeGVzLFNpbmNlIHRoZSBzZWNvbmQKQSBkcm9wcGVkIGNvbm5lY3Rpb24sMzMyLDcsMApBIHRpbWVvdXQsNyw2OCwwCk5vIGVycm9yIG5hbWVkLDE2LDAsMAo=">Download CSV (3 rows)</a></details></div>
+<p>The loop's run on 5 Dec counted by the first list (a run gives its verdicts before it adds to a list),
+found four, and so reopened this one. That was the right verdict, reached by accident: all
+four were checks that didn't start in time, which the fix never touched. Without them the loop would have counted none, and by its rule then, 28 days of none would have called the failure gone.</p>
+<p><strong>The list now grows after a fix lands.</strong> Each run already asks a model which records belong to each entry in the guide. Since 4 Dec, a
+fix that has landed takes on any error text a later run matches to its failure, and its count includes it. This
+fix's list has gone from 33 texts to 51. Counted by the longer list, the days after the
+first fix hold 45 of the 48. That leans on the model's matching, which can be wrong in
+the other direction, and I haven't seen it be wrong yet because it has had one failure to match.</p>
+<p><strong>A second fix ended the failed sends, and I have two doubts about it.</strong> The timeouts got a fix of their own on 5 Dec. The loop
+didn't propose it. It came from a separate look into why sends were timing out, and it sends again after
+5, 15, 45 and 90 seconds, where the first fix sent once more. In the 4.5 days since, over 129 check
+runs, no send has failed. Between the fixes, 41 of my 48 counts had a failed send behind them.</p>
+<p>The server still takes checks back: 13 times since, about 10 for every 100 runs, fewer than before so far, on few days. Of those, ten were cloud runs stopped at their time limit and three didn't
+start in time. The first doubt is the one I raised for the first fix: 4.5 days is short, and the timeouts may simply
+have stopped. The second is that checks taken back for some other reason than a failed send went from
+1.7 for every 100 runs before either fix to 10.1 since the second. Sending again for up
+to two and a half minutes could itself push a cloud run past its time limit. I haven't checked whether it does.</p>
+<p>The loop's list, even the longer one, holds none of those 13, so what I changed narrows
+the blind spot and doesn't close it.</p>
+<p><strong>The fix that holds up.</strong> A machine marks a review it is running with a claim, and renews the claim so the other
+machines leave that review alone. The guide's whole entry was one sentence: &quot;A claim not renewed for 30 minutes is
+taken over.&quot; The loop found the server giving up reviews that were still its own. Its proposal listed
+seven cases (three more followed before the fix landed), five of them less than 30
+minutes in, when no other machine could yet have taken
+the claim. By the proposal's account, each one threw away a review that was already running. The change it proposed has the queue ask the
+shared repository whose claim it is before it gives up.</p>
+<p>I checked this one the way I should have checked the first. Counting every record that says a claim
+was taken over, the failure happened ten times before the fix and not once in the 13 days since. (A claim rightly taken leaves the same record, so I can't show all
+ten were wrongful, and I haven't ruled out another change of that week as the cause.) The server wasn't idle, either. That is
+10 of 164 (3–11%) reviews it started before the fix, against 0 of 274 (0–1%) since
+(the ranges are 95% intervals).</p>
+<div class="card"><h4 class="card-title">Records of a review's claim being taken over, by day</h4><p class="read">Each dot is one day's count. The dashed line is when the fix landed.</p><svg viewBox="0 0 640 230" role="img" aria-label="records of a claim taken over, by day, before and after the fix landed" xmlns="http://www.w3.org/2000/svg"><line class="grid" x1="44" x2="624" y1="190" y2="190"/><text x="38" y="190" dy="0.32em" text-anchor="end">0</text><line class="grid" x1="44" x2="624" y1="146.5" y2="146.5"/><text x="38" y="146.5" dy="0.32em" text-anchor="end">1</text><line class="grid" x1="44" x2="624" y1="103" y2="103"/><text x="38" y="103" dy="0.32em" text-anchor="end">2</text><line class="grid" x1="44" x2="624" y1="59.5" y2="59.5"/><text x="38" y="59.5" dy="0.32em" text-anchor="end">3</text><line class="grid" x1="44" x2="624" y1="16" y2="16"/><text x="38" y="16" dy="0.32em" text-anchor="end">4</text><text x="57.2" y="206" text-anchor="middle">18 Nov</text><text x="136.3" y="206" text-anchor="middle">21 Nov</text><text x="215.4" y="206" text-anchor="middle">24 Nov</text><text x="294.5" y="206" text-anchor="middle">27 Nov</text><text x="373.5" y="206" text-anchor="middle">30 Nov</text><text x="452.6" y="206" text-anchor="middle">3 Dec</text><text x="531.7" y="206" text-anchor="middle">6 Dec</text><text x="610.8" y="206" text-anchor="middle">9 Dec</text><line class="axis" x1="44" x2="624" y1="190" y2="190"/><text class="ink" x="44" y="12" text-anchor="start">records of a claim taken over</text><line class="ref" x1="279.6" x2="279.6" y1="16" y2="190"/><text class="ink" x="284.6" y="30" text-anchor="start">the fix lands</text><path d="M57.2,190 L83.5,146.5 L109.9,59.5 L136.3,190 L162.6,146.5 L189,103 L215.4,190 L241.7,59.5 L268.1,190 L294.5,190 L320.8,190 L347.2,190 L373.5,190 L399.9,190 L426.3,190 L452.6,190 L479,190 L505.4,190 L531.7,190 L558.1,190 L584.5,190 L610.8,190" style="fill:none;stroke:var(--series-1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><circle cx="57.2" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="83.5" cy="146.5" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="109.9" cy="59.5" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="136.3" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="162.6" cy="146.5" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="189" cy="103" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="215.4" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="241.7" cy="59.5" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="268.1" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="294.5" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="320.8" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="347.2" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="373.5" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="399.9" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="426.3" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="452.6" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="479" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="505.4" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="531.7" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="558.1" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="584.5" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><circle cx="610.8" cy="190" r="3" style="fill:var(--series-1);fill-opacity:1"/><g class="xcol" data-tip="18 Nov
+0 · records" tabindex="0"><rect x="44" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="57.2" x2="57.2" y1="16" y2="190"/></g><g class="xcol" data-tip="19 Nov
+1 · records" tabindex="0"><rect x="70.4" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="83.5" x2="83.5" y1="16" y2="190"/></g><g class="xcol" data-tip="20 Nov
+3 · records" tabindex="0"><rect x="96.7" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="109.9" x2="109.9" y1="16" y2="190"/></g><g class="xcol" data-tip="21 Nov
+0 · records" tabindex="0"><rect x="123.1" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="136.3" x2="136.3" y1="16" y2="190"/></g><g class="xcol" data-tip="22 Nov
+1 · records" tabindex="0"><rect x="149.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="162.6" x2="162.6" y1="16" y2="190"/></g><g class="xcol" data-tip="23 Nov
+2 · records" tabindex="0"><rect x="175.8" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="189" x2="189" y1="16" y2="190"/></g><g class="xcol" data-tip="24 Nov
+0 · records" tabindex="0"><rect x="202.2" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="215.4" x2="215.4" y1="16" y2="190"/></g><g class="xcol" data-tip="25 Nov
+3 · records" tabindex="0"><rect x="228.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="241.7" x2="241.7" y1="16" y2="190"/></g><g class="xcol" data-tip="26 Nov
+0 · records" tabindex="0"><rect x="254.9" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="268.1" x2="268.1" y1="16" y2="190"/></g><g class="xcol" data-tip="27 Nov
+0 · records" tabindex="0"><rect x="281.3" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="294.5" x2="294.5" y1="16" y2="190"/></g><g class="xcol" data-tip="28 Nov
+0 · records" tabindex="0"><rect x="307.6" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="320.8" x2="320.8" y1="16" y2="190"/></g><g class="xcol" data-tip="29 Nov
+0 · records" tabindex="0"><rect x="334" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="347.2" x2="347.2" y1="16" y2="190"/></g><g class="xcol" data-tip="30 Nov
+0 · records" tabindex="0"><rect x="360.4" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="373.5" x2="373.5" y1="16" y2="190"/></g><g class="xcol" data-tip="1 Dec
+0 · records" tabindex="0"><rect x="386.7" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="399.9" x2="399.9" y1="16" y2="190"/></g><g class="xcol" data-tip="2 Dec
+0 · records" tabindex="0"><rect x="413.1" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="426.3" x2="426.3" y1="16" y2="190"/></g><g class="xcol" data-tip="3 Dec
+0 · records" tabindex="0"><rect x="439.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="452.6" x2="452.6" y1="16" y2="190"/></g><g class="xcol" data-tip="4 Dec
+0 · records" tabindex="0"><rect x="465.8" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="479" x2="479" y1="16" y2="190"/></g><g class="xcol" data-tip="5 Dec
+0 · records" tabindex="0"><rect x="492.2" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="505.4" x2="505.4" y1="16" y2="190"/></g><g class="xcol" data-tip="6 Dec
+0 · records" tabindex="0"><rect x="518.5" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="531.7" x2="531.7" y1="16" y2="190"/></g><g class="xcol" data-tip="7 Dec
+0 · records" tabindex="0"><rect x="544.9" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="558.1" x2="558.1" y1="16" y2="190"/></g><g class="xcol" data-tip="8 Dec
+0 · records" tabindex="0"><rect x="571.3" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="584.5" x2="584.5" y1="16" y2="190"/></g><g class="xcol" data-tip="9 Dec
+0 · records" tabindex="0"><rect x="597.6" y="16" width="26.4" height="174" style="fill:transparent"/><line class="xhair" x1="610.8" x2="610.8" y1="16" y2="190"/></g></svg><p class="cap"><b>10</b> before the fix and <b>0</b> in the 12.6 days since, over 164 and 274 reviews. The count since leaves out the 4 reviews started in the four hours after the fix, while the machines restarted onto it. The last day, 9 Dec, is a part day of records.</p><details><summary>Table view</summary><div class="table-wrap"><table class="num"><thead><tr><th>Day</th><th>Times</th><th>Reviews the server started</th></tr></thead><tbody><tr><td>2026-11-18</td><td>0</td><td>10</td></tr><tr><td>2026-11-19</td><td>1</td><td>26</td></tr><tr><td>2026-11-20</td><td>3</td><td>27</td></tr><tr><td>2026-11-21</td><td>0</td><td>35</td></tr><tr><td>2026-11-22</td><td>1</td><td>8</td></tr><tr><td>2026-11-23</td><td>2</td><td>14</td></tr><tr><td>2026-11-24</td><td>0</td><td>5</td></tr><tr><td>2026-11-25</td><td>3</td><td>20</td></tr><tr><td>2026-11-26</td><td>0</td><td>20</td></tr><tr><td>2026-11-27</td><td>0</td><td>35</td></tr><tr><td>2026-11-28</td><td>0</td><td>48</td></tr><tr><td>2026-11-29</td><td>0</td><td>15</td></tr><tr><td>2026-11-30</td><td>0</td><td>12</td></tr><tr><td>2026-12-01</td><td>0</td><td>46</td></tr><tr><td>2026-12-02</td><td>0</td><td>22</td></tr><tr><td>2026-12-03</td><td>0</td><td>18</td></tr><tr><td>2026-12-04</td><td>0</td><td>16</td></tr><tr><td>2026-12-05</td><td>0</td><td>12</td></tr><tr><td>2026-12-06</td><td>0</td><td>3</td></tr><tr><td>2026-12-07</td><td>0</td><td>19</td></tr><tr><td>2026-12-08</td><td>0</td><td>17</td></tr><tr><td>2026-12-09</td><td>0</td><td>14</td></tr></tbody></table></div><a download="own-review-stopped-by-day.csv" href="data:text/csv;charset=utf-8;base64,RGF5LFRpbWVzLFJldmlld3MgdGhlIHNlcnZlciBzdGFydGVkCjIwMjYtMTEtMTgsMCwxMAoyMDI2LTExLTE5LDEsMjYKMjAyNi0xMS0yMCwzLDI3CjIwMjYtMTEtMjEsMCwzNQoyMDI2LTExLTIyLDEsOAoyMDI2LTExLTIzLDIsMTQKMjAyNi0xMS0yNCwwLDUKMjAyNi0xMS0yNSwzLDIwCjIwMjYtMTEtMjYsMCwyMAoyMDI2LTExLTI3LDAsMzUKMjAyNi0xMS0yOCwwLDQ4CjIwMjYtMTEtMjksMCwxNQoyMDI2LTExLTMwLDAsMTIKMjAyNi0xMi0wMSwwLDQ2CjIwMjYtMTItMDIsMCwyMgoyMDI2LTEyLTAzLDAsMTgKMjAyNi0xMi0wNCwwLDE2CjIwMjYtMTItMDUsMCwxMgoyMDI2LTEyLTA2LDAsMwoyMDI2LTEyLTA3LDAsMTkKMjAyNi0xMi0wOCwwLDE3CjIwMjYtMTItMDksMCwxNAo=">Download CSV (22 rows)</a></details></div>
+<p><strong>Two more went to none, which is what they were built to do.</strong> The two failures happened 21 and 5
+times before their fixes, and neither has happened in the 8 days since, by any
+wording. But both fixes work by catching the problem at an earlier step, where it is cheaper and leaves a different
+record. The old record stopping is the fix doing its job. It doesn't tell me branches meet the problem less.</p>
+<p><strong>The other three are too rare to tell.</strong> Each had fewer than five before its fix, or would be expected
+fewer than three times in the days since at its old rate, so seeing none, or one, says little.</p>
+<details><summary>All seven fixes</summary><div class="table-wrap"><table><thead><tr><th>The failure</th><th>Fix landed</th><th>Before</th><th>Since</th><th>Expected since, at the rate before</th><th>Reading</th></tr></thead><tbody><tr><td>A branch was reported as blocked while a session was still writing its files</td><td>25 Nov</td><td>1 in 7.5 days</td><td>1 in 13.7 days</td><td>1.8</td><td>Too rare to tell</td></tr><tr><td>The Windows PC&#x27;s work was held after a single failed start of a Windows program</td><td>26 Nov</td><td>3 in 8.6 days</td><td>0 in 12.7 days</td><td>4.4</td><td>Too rare to tell</td></tr><tr><td>A queue stopped its own review, reading its own claim as taken by another machine</td><td>26 Nov</td><td>10 in 8.6 days</td><td>0 in 12.6 days</td><td>14.6</td><td>Gone so far</td></tr><tr><td>A merge was refused because the branch&#x27;s last check was out of date</td><td>30 Nov</td><td>5 in 12.4 days</td><td>0 in 8.9 days</td><td>3.6</td><td>Stopped by design: caught at an earlier step now</td></tr><tr><td>A test the branch changed failed one of its repeat runs on a queue machine</td><td>1 Dec</td><td>4 in 12.9 days</td><td>0 in 8.4 days</td><td>2.6</td><td>Too rare to tell</td></tr><tr><td>The server took a check back from a cloud machine and ran it itself</td><td>1 Dec</td><td>166 in 12.9 days</td><td>4 in 8.2 days by the loop&#x27;s first list, 61 by any error text</td><td>106.0</td><td>No change, then a second fix</td></tr><tr><td>A last check failed on the merged result because the main branch had moved</td><td>1 Dec</td><td>21 in 12.9 days</td><td>0 in 8.4 days</td><td>13.6</td><td>Stopped by design: caught at an earlier step now</td></tr></tbody></table></div><a download="fixes-before-and-after.csv" href="data:text/csv;charset=utf-8;base64,VGhlIGZhaWx1cmUsRml4IGxhbmRlZCxCZWZvcmUsU2luY2UsIkV4cGVjdGVkIHNpbmNlLCBhdCB0aGUgcmF0ZSBiZWZvcmUiLFJlYWRpbmcKQSBicmFuY2ggd2FzIHJlcG9ydGVkIGFzIGJsb2NrZWQgd2hpbGUgYSBzZXNzaW9uIHdhcyBzdGlsbCB3cml0aW5nIGl0cyBmaWxlcywyNSBOb3YsMcKgaW7CoDcuNcKgZGF5cywxwqBpbsKgMTMuN8KgZGF5cywxLjgsVG9vIHJhcmUgdG8gdGVsbApUaGUgV2luZG93cyBQQydzIHdvcmsgd2FzIGhlbGQgYWZ0ZXIgYSBzaW5nbGUgZmFpbGVkIHN0YXJ0IG9mIGEgV2luZG93cyBwcm9ncmFtLDI2IE5vdiwzwqBpbsKgOC42wqBkYXlzLDDCoGluwqAxMi43wqBkYXlzLDQuNCxUb28gcmFyZSB0byB0ZWxsCiJBIHF1ZXVlIHN0b3BwZWQgaXRzIG93biByZXZpZXcsIHJlYWRpbmcgaXRzIG93biBjbGFpbSBhcyB0YWtlbiBieSBhbm90aGVyIG1hY2hpbmUiLDI2IE5vdiwxMMKgaW7CoDguNsKgZGF5cywwwqBpbsKgMTIuNsKgZGF5cywxNC42LEdvbmUgc28gZmFyCkEgbWVyZ2Ugd2FzIHJlZnVzZWQgYmVjYXVzZSB0aGUgYnJhbmNoJ3MgbGFzdCBjaGVjayB3YXMgb3V0IG9mIGRhdGUsMzAgTm92LDXCoGluwqAxMi40wqBkYXlzLDDCoGluwqA4LjnCoGRheXMsMy42LFN0b3BwZWQgYnkgZGVzaWduOiBjYXVnaHQgYXQgYW4gZWFybGllciBzdGVwIG5vdwpBIHRlc3QgdGhlIGJyYW5jaCBjaGFuZ2VkIGZhaWxlZCBvbmUgb2YgaXRzIHJlcGVhdCBydW5zIG9uIGEgcXVldWUgbWFjaGluZSwxIERlYyw0wqBpbsKgMTIuOcKgZGF5cywwwqBpbsKgOC40wqBkYXlzLDIuNixUb28gcmFyZSB0byB0ZWxsClRoZSBzZXJ2ZXIgdG9vayBhIGNoZWNrIGJhY2sgZnJvbSBhIGNsb3VkIG1hY2hpbmUgYW5kIHJhbiBpdCBpdHNlbGYsMSBEZWMsMTY2wqBpbsKgMTIuOcKgZGF5cywiNMKgaW7CoDguMsKgZGF5cyBieSB0aGUgbG9vcCdzIGZpcnN0IGxpc3QsIDYxIGJ5IGFueSBlcnJvciB0ZXh0IiwxMDYuMCwiTm8gY2hhbmdlLCB0aGVuIGEgc2Vjb25kIGZpeCIKQSBsYXN0IGNoZWNrIGZhaWxlZCBvbiB0aGUgbWVyZ2VkIHJlc3VsdCBiZWNhdXNlIHRoZSBtYWluIGJyYW5jaCBoYWQgbW92ZWQsMSBEZWMsMjHCoGluwqAxMi45wqBkYXlzLDDCoGluwqA4LjTCoGRheXMsMTMuNixTdG9wcGVkIGJ5IGRlc2lnbjogY2F1Z2h0IGF0IGFuIGVhcmxpZXIgc3RlcCBub3cK">Download CSV (7 rows)</a></details>
+<p>So of seven fixes, one holds up, one left its failure as frequent as before, and the failed sends stopped after a second fix I can't yet credit, two stopped a record without
+showing the problem is rarer, and three can't be judged from 21 days of records. About the most frequent of the seven, the loop's own count got the right answer for the
+wrong reason. Two things I'd pass on if your software grades its own fixes:</p>
+<ul>
+<li><strong>Count the failure by what happened, not by its error text.</strong> The text can change while the failure goes on.</li>
+<li><strong>Set the count against the work done.</strong> &quot;None since&quot; means little until you know how many chances there were.</li>
+</ul>
+
+<nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="dashboard.html"><small>← Previous post</small>The dashboard I watch my AI merge queue with is now public</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
+<footer class="stamp">Built 2026-12-11 · 931e2d33</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>
+</div>
+<script>
+// html-artifact base behavior. The page reads fine without it: links, tables and SVG need no JS.
+(() => {
+  const root = document.documentElement;
+
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+  });
+
+  const tip = document.getElementById('tip');
+  const showTip = e => {
+    const node = e.target.closest('[data-tip]');
+    if (!node) return;
+    tip.textContent = node.dataset.tip;
+    tip.style.display = 'block';
+    let x = e.clientX, y = e.clientY;
+    if (x === undefined) { const b = node.getBoundingClientRect(); x = b.right; y = b.top; }
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 8)) + 'px';
+  };
+  const hideTip = () => { tip.style.display = 'none'; };
+  for (const node of document.querySelectorAll('[data-tip]')) {
+    node.addEventListener('pointermove', showTip); node.addEventListener('focus', showTip);
+    node.addEventListener('pointerleave', hideTip); node.addEventListener('blur', hideTip);
+  }
+
+  // The zoom viewer shows a figure's image, or a copy of a chart or diagram whose text the page has shrunk.
+  const lb = document.getElementById('lightbox'), lbStage = document.getElementById('lb-stage');
+  const lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  const view = { s: 1, fit: 1, x: 0, y: 0, w: 0, h: 0 };
+  let lbFrom = null, lbEl = lbImg, drag = null, dragged = false;
+  function lbPlace() {
+    const W = lbStage.clientWidth, H = lbStage.clientHeight, w = view.w * view.s, h = view.h * view.s;
+    view.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, view.x));
+    view.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, view.y));
+    lbEl.style.width = w + 'px'; lbEl.style.height = h + 'px';
+    lbEl.style.transform = `translate(${view.x}px,${view.y}px)`;
+    lbEl.style.cursor = view.s > view.fit ? (drag ? 'grabbing' : 'grab') : 'zoom-in';
+  }
+  // s is screen px per native px; the point under (cx, cy) stays put.
+  function lbZoom(s, cx, cy) {
+    s = Math.min(Math.max(s, view.fit), 8);
+    view.x = cx - (cx - view.x) * s / view.s; view.y = cy - (cy - view.y) * s / view.s; view.s = s;
+    lbPlace();
+  }
+  const lbFit = () => { view.fit = Math.min(1, (lbStage.clientWidth - 32) / view.w, (lbStage.clientHeight - 32) / view.h); };
+  const stagePt = e => { const b = lbStage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const onSubject = e => lbEl.contains(e.target);
+  function lbOpen(from) {
+    lbFrom = from;
+    let cap = [];
+    if (from.localName === 'img') {
+      view.w = from.naturalWidth; view.h = from.naturalHeight;
+      lbImg.src = from.src; lbImg.alt = from.alt; lbEl = lbImg;
+      const fc = from.closest('figure').querySelector('figcaption');
+      if (fc) cap = [...fc.childNodes];
+    } else {
+      // Native size is the viewBox: the size the chart's text was drawn for.
+      const vb = from.viewBox.baseVal;
+      view.w = vb.width; view.h = vb.height;
+      lbEl = from.cloneNode(true);
+      // The copy carries no listeners, so its marks shouldn't take focus either.
+      for (const n of [lbEl, ...lbEl.querySelectorAll('[tabindex]')]) n.removeAttribute('tabindex');
+      // Mermaid caps its SVG at native width inline, which would stop the zoom there.
+      lbEl.style.maxWidth = 'none';
+      lbEl.classList.add('lb-svg');
+      lbStage.append(lbEl);
+      lbImg.hidden = true;
+      const card = from.closest('.card');
+      if (card) cap = [...card.querySelectorAll(':scope > .card-title, :scope > .cap')];
+    }
+    lbCap.replaceChildren(...cap.map(n => n.cloneNode(true)));
+    lb.showModal(); lbFit(); view.s = view.fit; lbPlace();
+  }
+  const openOnKey = (el) => el.addEventListener('keydown', e => {
+    // without preventDefault, Enter's keypress clicks the close button showModal just focused
+    if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lbOpen(el); }
+  });
+  for (const img of document.querySelectorAll('figure img')) {
+    img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
+    img.addEventListener('click', () => lbOpen(img));
+    openOnKey(img);
+  }
+  // Charts and diagrams zoom only while drawn smaller than native, i.e. while their text is shrunk.
+  const shrunk = svg => svg.viewBox.baseVal && svg.viewBox.baseVal.width > svg.getBoundingClientRect().width + 1;
+  const zoomables = [...document.querySelectorAll('main .card svg, main .diagram svg')].filter(s => !s.parentElement.closest('svg'));
+  function markZoomable() {
+    for (const svg of zoomables) {
+      const on = shrunk(svg);
+      svg.classList.toggle('zoomable', on);
+      if (on) svg.setAttribute('tabindex', '0'); else svg.removeAttribute('tabindex');
+    }
+  }
+  for (const svg of zoomables) {
+    svg.addEventListener('click', () => { if (svg.classList.contains('zoomable')) lbOpen(svg); });
+    openOnKey(svg);
+  }
+  markZoomable();
+  lbStage.addEventListener('click', e => { if (onSubject(e) && !dragged) lbZoom(view.s > view.fit ? view.fit : Math.max(1, 2 * view.fit), ...stagePt(e)); });
+  lbStage.addEventListener('pointerdown', e => {
+    if (!onSubject(e) || view.s <= view.fit) return;
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+    // On the subject, not the stage: the click that follows goes to the capturing element, and a click on the
+    // stage is a click on the backdrop.
+    lbEl.setPointerCapture(e.pointerId); lbPlace();
+  });
+  lbStage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    dragged ||= Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4;
+    view.x += e.clientX - drag.x; view.y += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    lbPlace();
+  });
+  for (const t of ['pointerup', 'pointercancel']) lbStage.addEventListener(t, () => { if (drag) { drag = null; lbPlace(); } });
+  lb.addEventListener('pointerdown', () => { dragged = false; });
+  // Everything but the subject and its caption is backdrop.
+  lb.addEventListener('click', e => { if (!dragged && !onSubject(e) && !lbCap.contains(e.target)) lb.close(); });
+  lb.addEventListener('wheel', e => { e.preventDefault(); lbZoom(view.s * Math.exp(-e.deltaY / 400), ...stagePt(e)); }, { passive: false });
+  lb.addEventListener('close', () => {
+    if (lbEl !== lbImg) { lbEl.remove(); lbEl = lbImg; lbImg.hidden = false; }
+    if (lbFrom) lbFrom.focus();
+  });
+  document.getElementById('lb-close').addEventListener('click', () => lb.close());
+  addEventListener('resize', () => {
+    markZoomable();
+    if (!lb.open) return;
+    const atFit = view.s === view.fit;
+    lbFit(); view.s = atFit ? view.fit : Math.max(view.s, view.fit); lbPlace();
+  });
+
+  // A table wider than its column scrolls sideways, and nothing else on screen says so: graders and readers took
+  // the cut-off columns for missing ones.
+  const wraps = [...document.querySelectorAll('main .table-wrap')].map(w => {
+    const hint = document.createElement('p');
+    hint.className = 'scroll-hint'; hint.hidden = true;
+    hint.textContent = `Scroll sideways for all ${w.querySelectorAll('thead th').length} columns →`;
+    w.before(hint);
+    return [w, hint];
+  });
+  const markWide = () => { for (const [w, hint] of wraps) hint.hidden = !(w.scrollWidth > w.clientWidth + 1); };
+  markWide();
+  addEventListener('resize', markWide);
+  // toggle doesn't bubble; a table in a closed fold has no width until it opens.
+  document.addEventListener('toggle', markWide, true);
+
+  // On a narrow screen the contents are a menu (base.css sets --menu): picking an entry closes it. On a wide one
+  // they are a sidebar that stays open.
+  const menu = document.querySelector('nav.toc details');
+  const isMenu = () => getComputedStyle(menu).getPropertyValue('--menu').trim() === '1';
+  let wasMenu = isMenu();
+  menu.querySelector('summary').addEventListener('click', e => { if (!isMenu()) e.preventDefault(); });
+  menu.addEventListener('click', e => { if (isMenu() && e.target.closest('a')) menu.open = false; });
+  addEventListener('resize', () => {
+    const now = isMenu();
+    if (now !== wasMenu) { menu.open = !now; wasMenu = now; }
+  });
+
+  // Highlight the contents entry of the last heading scrolled past the top third of the window.
+  const links = new Map([...document.querySelectorAll('nav.toc a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const heads = [...links.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  function markCurrent() {
+    let cur = heads[0];
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight / 3) cur = h;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1];
+    for (const a of links.values()) a.classList.remove('current');
+    if (!cur) return;
+    const a = links.get(cur.id);
+    a.classList.add('current');
+    // A sidebar taller than the window scrolls on its own; keep the reader's place in view.
+    const nav = a.closest('nav.toc');
+    if (nav.scrollHeight > nav.clientHeight) {
+      const n = nav.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.top < n.top + 40 || b.bottom > n.bottom - 40) nav.scrollTop += b.top - n.top - nav.clientHeight / 3;
+    }
+  }
+  if (heads.length) {
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; markCurrent(); }); }
+    }, { passive: true });
+    markCurrent();
+  }
+})();
+</script>
+</body>
+</html>
