@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Decisions My Agents Write Down</title>
+<style>
+/* html-artifact base style. Tokens are the dataviz reference palette under its role names; a doc maps its own
+   meanings onto them in its own CSS (--cache: var(--series-1)), never by editing this file. */
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+}
+
+html, body { margin: 0; }
+html { scroll-padding-top: 16px; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-columns: 220px minmax(0, 900px); justify-content: center; gap: 0 40px;
+  padding: 0 24px; box-sizing: border-box;
+}
+main { padding: 32px 0 48px; min-width: 0; }
+h1 { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 44px 0 6px; }
+h3 { font-size: 16px; font-weight: 600; margin: 28px 0 4px; }
+p, ul, ol { margin: 6px 0 10px; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+a { color: var(--series-1); }
+.sub { color: var(--text-secondary); font-size: 14px; }
+code { font-size: 13px; background: var(--grid); padding: 0 4px; border-radius: 3px; }
+pre { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+#theme {
+  float: right; background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer;
+}
+
+nav.toc {
+  position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; box-sizing: border-box;
+  padding: 32px 0 24px; font-size: 13.5px; scrollbar-width: thin;
+  /* A fade at the bottom says the list goes on. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+nav.toc summary {
+  display: block; list-style: none; cursor: default; font-size: 12px; line-height: 28px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;
+}
+nav.toc summary::-webkit-details-marker { display: none; }
+nav.toc ul, nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 0; }
+nav.toc li.group > span {
+  display: block; margin: 14px 0 3px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+nav.toc ol { counter-reset: finding; }
+nav.toc ol a::before {
+  counter-increment: finding; content: counter(finding); display: inline-block; width: 1.4em; color: var(--text-muted);
+  font-weight: 400;
+}
+nav.toc a {
+  display: block; padding: 3px 8px; border-left: 2px solid transparent; color: var(--text-secondary);
+  text-decoration: none; line-height: 1.35;
+}
+nav.toc a:hover { color: var(--text-primary); }
+nav.toc a.current { color: var(--text-primary); border-left-color: var(--series-1); font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.tile .meaning { color: var(--text-secondary); font-size: 13.5px; margin-top: 4px; }
+
+.summary { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 4px 20px 10px; margin: 16px 0; }
+.summary h2 { font-size: 16px; margin: 12px 0 4px; }
+.summary li { margin: 6px 0; }
+.next { border-left: 4px solid var(--series-1); padding: 2px 0 2px 12px; margin: 12px 0 0; font-size: 15px; }
+a.more { white-space: nowrap; font-size: 13.5px; }
+
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+.card-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.read { color: var(--text-secondary); font-size: 13.5px; margin: 0 0 10px; }
+.cap { color: var(--text-secondary); font-size: 13.5px; margin: 10px 0 0; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lk { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps li { counter-increment: step; position: relative; padding-left: 34px; margin: 10px 0; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--series-1); color: #ffffff; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 22px;
+}
+
+.callout { border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 10px 14px; margin: 14px 0; background: var(--surface-1); }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout.note { border-left-color: var(--series-1); }
+.callout.warning { border-left-color: var(--warning); }
+
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--text-secondary); }
+
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 13px; }
+caption { caption-side: top; text-align: left; font-weight: 600; font-size: 14px; color: var(--text-primary); padding-bottom: 4px; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; }
+table.num { font-variant-numeric: tabular-nums; }
+table.num td, table.num th { text-align: right; }
+table.num td:first-child, table.num th:first-child { text-align: left; white-space: nowrap; }
+.table-wrap table td.l, .table-wrap table th.l { text-align: left; }
+.table-wrap table td.r, .table-wrap table th.r { text-align: right; }
+.table-note { color: var(--text-muted); font-size: 13px; }
+.scroll-hint { color: var(--text-muted); font-size: 12.5px; margin: 8px 0 0; }
+.scroll-hint + .table-wrap { margin-top: 2px; }
+details { margin-top: 10px; font-size: 13.5px; }
+details > summary { cursor: pointer; color: var(--text-secondary); }
+details a[download] { display: inline-block; margin-top: 8px; }
+
+svg { display: block; overflow: visible; max-width: 100%; height: auto; }
+svg text { fill: var(--text-muted); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg text.ink { fill: var(--text-secondary); }
+svg text.strong { fill: var(--text-primary); font-weight: 600; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.ref { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.xhair { stroke: var(--text-muted); stroke-width: 1; opacity: 0; }
+.xcol:hover .xhair, .xcol:focus .xhair { opacity: 1; }
+.xcol:focus { outline: none; }
+.bar:hover, [data-tip]:not(.xcol):hover { filter: brightness(1.12); }
+[data-tip]:not(.xcol):focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+.diagram { overflow-x: auto; }
+.diagram svg { margin: 0 auto; }
+.d-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .d-dark { display: block; }
+  :root:where(:not([data-theme="light"])) .d-light { display: none; }
+}
+:root[data-theme="dark"] .d-dark { display: block; }
+:root[data-theme="dark"] .d-light { display: none; }
+
+figure { margin: 10px 0 0; }
+figure img { width: 100%; border-radius: 6px; display: block; cursor: zoom-in; }
+figcaption { color: var(--text-secondary); font-size: 13.5px; margin-top: 6px; }
+
+#tip {
+  position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 6px 10px; font-size: 13px; display: none; z-index: 10; max-width: 320px; white-space: pre-line;
+}
+
+#lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--text-primary); }
+#lightbox[open] { display: flex; flex-direction: column; }
+#lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; font-size: 13px; color: var(--text-muted); }
+#lb-bar button { background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+#lb-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#lb-img, #lb-stage > .lb-svg { position: absolute; left: 0; top: 0; max-width: none; user-select: none; touch-action: none; }
+#lb-stage > .lb-svg { background: var(--surface-1); }
+svg.zoomable { cursor: zoom-in; }
+#lb-cap { color: var(--text-secondary); font-size: 13.5px; padding: 8px 16px 14px; }
+
+footer.stamp { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; }
+
+@media (max-width: 1100px) {
+  /* flow-root keeps the nav's top margin inside the root, so the page color reaches the top. */
+  .viz-root { display: flow-root; padding: 0 16px; }
+  main { max-width: 900px; margin: 0 auto; padding-top: 16px; }
+  nav.toc {
+    --menu: 1;
+    position: static; max-height: none; max-width: 900px; margin: 16px auto 0; padding: 12px 16px; mask-image: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  }
+  /* With scripts, a bar across the top that the page scrolls under, and the contents a menu that opens from it,
+     so the title and summary are the first screen. */
+  html.js { scroll-padding-top: 60px; }
+  .js nav.toc {
+    position: sticky; top: 0; z-index: 5; max-width: none; max-height: 80vh; margin: 0 -16px; padding: 8px 16px;
+    border-width: 0 0 1px; border-radius: 0;
+  }
+  .js nav.toc summary {
+    display: list-item; list-style: disclosure-closed inside; cursor: pointer; font-size: 13px; margin: 0;
+    color: var(--text-secondary);
+  }
+  .js nav.toc details[open] > summary { list-style-type: disclosure-open; margin-bottom: 6px; }
+}
+</style>
+<style>.viz-root { --all: var(--series-1); --flake: var(--series-2); --exc: var(--series-8); --waiting: var(--series-7); }</style>
+<link rel="alternate" type="application/atom+xml" title="Software factory notes" href="feed.xml">
+<style>.site { display: flex; align-items: center; gap: 16px; color: var(--text-secondary); font-size: 14px; margin: 0 0 20px; }
+.site .github { margin-left: auto; display: flex; color: var(--text-secondary); }
+.site .github:hover { color: var(--text-primary); }
+.site .github svg { width: 22px; height: 22px; fill: currentColor; }
+.site-nav { margin-top: 56px; font-size: 14px; }
+.site-nav .turn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.site-nav .turn a { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); text-decoration: none; font-size: 16px; font-weight: 600; }
+.site-nav .turn a:hover { border-color: var(--series-1); }
+.site-nav .turn small { display: block; margin-bottom: 4px; color: var(--text-secondary); font-size: 13px; font-weight: 400; }
+.site-nav .turn .next { grid-column: 2; text-align: right; }
+.site-nav .all { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+@media (max-width: 600px) { .site-nav .turn { grid-template-columns: 1fr; } .site-nav .turn .next { grid-column: 1; } }
+.posts { list-style: none; padding: 0; margin: 32px 0 0; }
+.posts > li { margin: 0 0 56px; }
+.posts h3 { margin: 2px 0 6px; font-size: 22px; }
+.posts p { margin: 0 0 4px; }
+.posts .card { margin-top: 16px; }
+.posts .when, .posts .with { color: var(--text-secondary); font-size: 14px; }</style>
+</head>
+<body>
+<div class="viz-root">
+<nav class="toc" aria-label="Contents"><button id="theme" type="button">Light / dark</button><details open><summary>Contents</summary><ul><li><a href="#what-an-entry-looks-like">What an entry looks like</a></li><li><a href="#who-reads-it">Who reads it</a></li><li><a href="#what-gets-written-down">What gets written down</a></li><li><a href="#missing">When it was missing</a></li><li><a href="#what-i-d-copy">What I&#x27;d copy</a></li><li><a href="#what-i-can-t-prove">What I can&#x27;t prove</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
+<main>
+<div class="site"><span><a href="index.html">Software factory notes</a> · 11 Dec 2026</span><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
+<h1>My AI agents recorded 246 decisions in eight weeks. Who actually reads them?</h1>
+<p class="sub">A file in the repository where my AI agents record each decision, mine and theirs: what is in it after eight weeks, and which sessions read it</p>
+
+
+
+<p>On 1 Dec I was designing a feature with one of my AI coding agents and half-remembered which AI model I had
+chosen for the app. I said what I thought it was. The agent answered: &quot;You remembered right. On 29 Oct you
+picked…&quot; and named it.</p>
+<p>That agent was not there on 29 Oct. Every session starts with no memory of the ones before it. What it had
+was a file in the repository where my agents write down each decision as it is made. Eight weeks after
+its first entry, the file holds 246. I rarely open it. This post is about what ends up in it, who reads it,
+and what happened one time when a decision wasn't in it.</p>
+<h2 id="what-an-entry-looks-like">What an entry looks like</h2>
+<p>Each entry is a question and its answer, with who decided and when. Three of them, in plainer words than the
+file's:</p>
+<ul>
+<li><strong>Does the button that writes my changes into the files ask before it writes?</strong> No. Its label says what a
+click will write. (My decision, 20 Nov.)</li>
+<li><strong>Where does a rarely used correction tool live?</strong> Only in the command palette. (My decision, 23 Oct: &quot;I
+don't see it being used that often so I don't want it taking up screen real estate.&quot;)</li>
+<li><strong>May a test wait with a timeout?</strong> No. (My decision, 16 Nov. More on this one below.)</li>
+</ul>
+<p>When I decide something in a conversation, the agent I am talking to adds the entry. Agents add their own
+decisions too.</p>
+<h2 id="who-reads-it">Who reads it</h2>
+<p>A record helps only if something reads it. So I searched five weeks of session transcripts on my
+three machines for the sessions that opened the file. A session is one run of an agent, from its instructions
+to its last message, and there were 7,535.</p>
+<div class="card"><h4 class="card-title">Who writes to the decisions file and who reads it</h4><p class="read">The top row is a change's way from my decision to a merged branch. The arrows to and from the file show which steps touch it.</p><svg viewBox="-4 20 892 300" width="892" role="img" aria-labelledby="dr-title"><title id="dr-title">I decide in a design conversation, which writes decisions into the file and looks them up; builder sessions follow the plan and rarely open the file; the reviewer session searches the file before every merge.</title><defs><marker id="ov-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text-secondary)"/></marker></defs><path d="M96 76H174" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#ov-arrow)"/><path d="M372 76H450" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#ov-arrow)"/><path d="M628 76H706" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#ov-arrow)"/><path d="M250 120C250 180 330 180 356 230" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-start="url(#ov-arrow)" marker-end="url(#ov-arrow)"/><path d="M590 272C720 272 796 210 796 120" style="stroke:var(--text-secondary);stroke-width:1.6;fill:none" marker-end="url(#ov-arrow)"/><rect x="0" y="34" width="96" height="84" rx="12" style="fill:var(--series-4);fill-opacity:.09;stroke:var(--series-4);stroke-opacity:0.6;stroke-width:1.2"/><g transform="translate(35 46) scale(1)" style="fill:none;stroke:var(--series-4);stroke-width:1.80;stroke-linecap:round;stroke-linejoin:round"><circle cx="13" cy="7" r="5"/><path d="M3 25c0-7 4.5-10.5 10-10.5s10 3.5 10 10.5"/></g><text x="48" y="100" text-anchor="middle" style="fill:var(--text-primary);font-size:15px;font-weight:600;">Me</text><rect x="176" y="34" width="196" height="84" rx="12" style="fill:var(--series-7);fill-opacity:.09;stroke:var(--series-7);stroke-opacity:0.6;stroke-width:1.2"/><g transform="translate(261.0 42) scale(1)" style="fill:none;stroke:var(--series-7);stroke-width:1.80;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="7" width="20" height="15" rx="4"/><path d="M13 7V3.5"/><circle cx="13" cy="2.5" r="1.3"/><path d="M10 17.5h6"/><circle cx="9.5" cy="12.5" r="1"/><circle cx="16.5" cy="12.5" r="1"/></g><text x="274.0" y="88" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:600;">Design conversation</text><text x="274.0" y="106" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">an agent and me</text><rect x="452" y="34" width="176" height="84" rx="12" style="fill:var(--series-3);fill-opacity:.09;stroke:var(--series-3);stroke-opacity:0.6;stroke-width:1.2"/><g transform="translate(527.0 42) scale(1)" style="fill:none;stroke:var(--series-3);stroke-width:1.80;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="7" width="20" height="15" rx="4"/><path d="M13 7V3.5"/><circle cx="13" cy="2.5" r="1.3"/><path d="M10 17.5h6"/><circle cx="9.5" cy="12.5" r="1"/><circle cx="16.5" cy="12.5" r="1"/></g><text x="540.0" y="88" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:600;">Builder sessions</text><text x="540.0" y="106" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">follow the plan</text><rect x="708" y="34" width="176" height="84" rx="12" style="fill:var(--series-7);fill-opacity:.09;stroke:var(--series-7);stroke-opacity:0.6;stroke-width:1.2"/><g transform="translate(783.0 42) scale(1)" style="fill:none;stroke:var(--series-7);stroke-width:1.80;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="7" width="20" height="15" rx="4"/><path d="M13 7V3.5"/><circle cx="13" cy="2.5" r="1.3"/><path d="M10 17.5h6"/><circle cx="9.5" cy="12.5" r="1"/><circle cx="16.5" cy="12.5" r="1"/></g><text x="796.0" y="88" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:600;">Reviewer session</text><text x="796.0" y="106" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;">before every merge</text><rect x="288" y="232" width="300" height="78" rx="12" style="fill:var(--series-1);fill-opacity:.09;stroke:var(--series-1);stroke-opacity:0.6;stroke-width:1.2"/><g transform="translate(306 256) scale(1)" style="fill:none;stroke:var(--series-1);stroke-width:1.80;stroke-linecap:round;stroke-linejoin:round"><path d="M3 0h13l7 7v21H3z"/><path d="M16 0v7h7M8 13h10M8 18h10M8 23h6"/></g><text x="346" y="266" text-anchor="start" style="fill:var(--text-primary);font-size:15px;font-weight:600;">The decisions file</text><text x="346" y="286" text-anchor="start" style="fill:var(--text-secondary);font-size:12px;">kept in the repository</text><rect x="104.0" y="64.0" width="62" height="24" rx="7" style="fill:var(--grid)"/><text x="135" y="81.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">I decide</text><rect x="384.0" y="64.0" width="54" height="24" rx="7" style="fill:var(--grid)"/><text x="411" y="81.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">a plan</text><rect x="636.0" y="64.0" width="62" height="24" rx="7" style="fill:var(--grid)"/><text x="667" y="81.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">a branch</text><rect x="148.0" y="158.0" width="132" height="40" rx="7" style="fill:var(--grid)"/><text x="214" y="175.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">writes decisions in,</text><text x="214" y="191.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">looks them up</text><rect x="492.0" y="148.0" width="96" height="24" rx="7" style="fill:var(--grid)"/><text x="540" y="165.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">rarely open it</text><rect x="707.0" y="194.0" width="126" height="40" rx="7" style="fill:var(--grid)"/><text x="770" y="211.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">searches it before</text><text x="770" y="227.0" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px;font-style:italic">filing a finding</text></svg><details><summary>The sessions counted, by machine</summary><div class="table-wrap"><table class="num"><thead><tr><th>Machine</th><th>Transcripts from</th><th>Reviews</th><th>that opened the file</th><th>Design conversations</th><th>that opened the file</th><th>Every other session</th><th>that opened the file</th></tr></thead><tbody><tr><td>Server</td><td>5 Nov</td><td>540</td><td>427</td><td>3</td><td>3</td><td>5694</td><td>113</td></tr><tr><td>Windows</td><td>10 Nov</td><td>19</td><td>14</td><td>1</td><td>1</td><td>621</td><td>48</td></tr><tr><td>Mac</td><td>24 Nov</td><td>29</td><td>27</td><td>3</td><td>3</td><td>625</td><td>29</td></tr></tbody></table></div><a download="sessions-that-opened-the-file.csv" href="data:text/csv;charset=utf-8;base64,TWFjaGluZSxUcmFuc2NyaXB0cyBmcm9tLFJldmlld3MsdGhhdCBvcGVuZWQgdGhlIGZpbGUsRGVzaWduIGNvbnZlcnNhdGlvbnMsdGhhdCBvcGVuZWQgdGhlIGZpbGUsRXZlcnkgb3RoZXIgc2Vzc2lvbix0aGF0IG9wZW5lZCB0aGUgZmlsZQpTZXJ2ZXIsNSBOb3YsNTQwLDQyNywzLDMsNTY5NCwxMTMKV2luZG93cywxMCBOb3YsMTksMTQsMSwxLDYyMSw0OApNYWMsMjQgTm92LDI5LDI3LDMsMyw2MjUsMjkK">Download CSV (3 rows)</a></details><details><summary>The server&#x27;s review findings that quote the file</summary><div class="table-wrap"><table class="num"><thead><tr><th>The server&#x27;s review findings</th><th>Count</th></tr></thead><tbody><tr><td>All findings</td><td>1635</td></tr><tr><td>Findings that quote the decisions file</td><td>76</td></tr><tr><td>Quotes citing a decision the change broke</td><td>55</td></tr><tr><td>Quotes citing a decision to show the behavior was intended</td><td>31</td></tr></tbody></table></div><a download="review-findings-that-quote-the-file.csv" href="data:text/csv;charset=utf-8;base64,VGhlIHNlcnZlcidzIHJldmlldyBmaW5kaW5ncyxDb3VudApBbGwgZmluZGluZ3MsMTYzNQpGaW5kaW5ncyB0aGF0IHF1b3RlIHRoZSBkZWNpc2lvbnMgZmlsZSw3NgpRdW90ZXMgY2l0aW5nIGEgZGVjaXNpb24gdGhlIGNoYW5nZSBicm9rZSw1NQpRdW90ZXMgY2l0aW5nIGEgZGVjaXNpb24gdG8gc2hvdyB0aGUgYmVoYXZpb3Igd2FzIGludGVuZGVkLDMxCg==">Download CSV (4 rows)</a></details></div>
+<p><strong>The agent I design with.</strong> I found seven conversations where I designed part of the app with an agent,
+and the file was opened in all seven, sometimes to write a decision in and sometimes to look one up.
+In two, a research step at the start pulled the decisions that applied, so the design I was shown already
+followed them. I never saw it happen.</p>
+<p><strong>The reviewer.</strong> A fresh AI session reviews every branch before it merges, and its instructions say to search
+the record before it files a finding. It opened the file in 468 of 588 reviews; I haven't looked into the rest. On my
+server, 76 of 1,635 findings quote it, some more than once. The quotes cut both ways:
+55 cite a decision the change broke, and 31 cite one to show that odd-looking behavior was
+what I asked for.</p>
+<p><strong>Not the builders.</strong> Of the 6,940 other sessions, which build, fix and merge code, 190
+opened it. I don't think they need to. A builder follows a plan, and the plan comes out of a design
+conversation that had the file open. I haven't checked how much of the file reaches each plan.</p>
+<p>So the record is read where a decision is made and where it is checked, and skipped where it is carried out.</p>
+<h2 id="what-gets-written-down">What gets written down</h2>
+<p>What do those sessions find when they open it? I had an AI model read all 246 entries and sort them by what
+they are about and by who the entry says decided.</p>
+<div class="card"><h4 class="card-title">Entries in the decisions record, by kind and by who decided</h4><p class="read">Each bar is one kind of decision, and its length is the number of entries. The colors say who the entry names as having decided.</p><div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>I decided</span><span><i class="sw" style="background:var(--series-2)"></i>An agent decided</span><span><i class="sw" style="background:var(--series-3)"></i>Doesn&#x27;t say, or a measurement did</span></div><svg viewBox="0 0 640 270" role="img" aria-label="Entries in the decisions record by kind, split by who made the decision" xmlns="http://www.w3.org/2000/svg"><text class="ink" x="228" y="15.0" dy="0.32em" text-anchor="end">What the app does in a situation</text><rect x="237.0" y="6.3" width="175.4" height="17.4" style="fill:var(--series-1)"><title>What the app does in a situation. I decided: 39</title></rect><rect x="414.4" y="6.3" width="129.9" height="17.4" style="fill:var(--series-2)"><title>What the app does in a situation. An agent decided: 29</title></rect><rect x="546.4" y="6.3" width="52.6" height="17.4" style="fill:var(--series-3)"><title>What the app does in a situation. Doesn&#x27;t say, or a measurement did: 12</title></rect><text class="strong" x="606.0" y="15.0" dy="0.32em">80</text><text class="ink" x="228" y="45.0" dy="0.32em" text-anchor="end">How it is built inside</text><rect x="237.0" y="36.3" width="20.8" height="17.4" style="fill:var(--series-1)"><title>How it is built inside. I decided: 5</title></rect><rect x="259.8" y="36.3" width="79.9" height="17.4" style="fill:var(--series-2)"><title>How it is built inside. An agent decided: 18</title></rect><rect x="341.6" y="36.3" width="39.0" height="17.4" style="fill:var(--series-3)"><title>How it is built inside. Doesn&#x27;t say, or a measurement did: 9</title></rect><text class="strong" x="387.6" y="45.0" dy="0.32em">32</text><text class="ink" x="228" y="75.0" dy="0.32em" text-anchor="end">Where things sit on screen</text><rect x="237.0" y="66.3" width="89.0" height="17.4" style="fill:var(--series-1)"><title>Where things sit on screen. I decided: 20</title></rect><rect x="328.0" y="66.3" width="38.9" height="17.4" style="fill:var(--series-2)"><title>Where things sit on screen. An agent decided: 9</title></rect><rect x="368.9" y="66.3" width="11.7" height="17.4" style="fill:var(--series-3)"><title>Where things sit on screen. Doesn&#x27;t say, or a measurement did: 3</title></rect><text class="strong" x="387.6" y="75.0" dy="0.32em">32</text><text class="ink" x="228" y="105.0" dy="0.32em" text-anchor="end">Tooling, tests and process</text><rect x="237.0" y="96.3" width="48.1" height="17.4" style="fill:var(--series-1)"><title>Tooling, tests and process. I decided: 11</title></rect><rect x="287.1" y="96.3" width="52.6" height="17.4" style="fill:var(--series-2)"><title>Tooling, tests and process. An agent decided: 12</title></rect><rect x="341.6" y="96.3" width="25.3" height="17.4" style="fill:var(--series-3)"><title>Tooling, tests and process. Doesn&#x27;t say, or a measurement did: 6</title></rect><text class="strong" x="373.9" y="105.0" dy="0.32em">29</text><text class="ink" x="228" y="135.0" dy="0.32em" text-anchor="end">AI models and how quality is measured</text><rect x="237.0" y="126.3" width="75.4" height="17.4" style="fill:var(--series-1)"><title>AI models and how quality is measured. I decided: 17</title></rect><rect x="314.4" y="126.3" width="2.5" height="17.4" style="fill:var(--series-2)"><title>AI models and how quality is measured. An agent decided: 1</title></rect><rect x="318.9" y="126.3" width="7.1" height="17.4" style="fill:var(--series-3)"><title>AI models and how quality is measured. Doesn&#x27;t say, or a measurement did: 2</title></rect><text class="strong" x="333.0" y="135.0" dy="0.32em">20</text><text class="ink" x="228" y="165.0" dy="0.32em" text-anchor="end">Wording on screen</text><rect x="237.0" y="156.3" width="70.8" height="17.4" style="fill:var(--series-1)"><title>Wording on screen. I decided: 16</title></rect><rect x="309.8" y="156.3" width="2.6" height="17.4" style="fill:var(--series-2)"><title>Wording on screen. An agent decided: 1</title></rect><rect x="314.4" y="156.3" width="2.5" height="17.4" style="fill:var(--series-3)"><title>Wording on screen. Doesn&#x27;t say, or a measurement did: 1</title></rect><text class="strong" x="323.9" y="165.0" dy="0.32em">18</text><text class="ink" x="228" y="195.0" dy="0.32em" text-anchor="end">Keeping my files safe</text><rect x="237.0" y="186.3" width="48.1" height="17.4" style="fill:var(--series-1)"><title>Keeping my files safe. I decided: 11</title></rect><rect x="287.1" y="186.3" width="16.2" height="17.4" style="fill:var(--series-2)"><title>Keeping my files safe. An agent decided: 4</title></rect><rect x="305.2" y="186.3" width="7.1" height="17.4" style="fill:var(--series-3)"><title>Keeping my files safe. Doesn&#x27;t say, or a measurement did: 2</title></rect><text class="strong" x="319.4" y="195.0" dy="0.32em">17</text><text class="ink" x="228" y="225.0" dy="0.32em" text-anchor="end">Platforms and file formats</text><rect x="237.0" y="216.3" width="2.6" height="17.4" style="fill:var(--series-2)"><title>Platforms and file formats. An agent decided: 1</title></rect><rect x="241.6" y="216.3" width="38.9" height="17.4" style="fill:var(--series-3)"><title>Platforms and file formats. Doesn&#x27;t say, or a measurement did: 9</title></rect><text class="strong" x="287.5" y="225.0" dy="0.32em">10</text><text class="ink" x="228" y="255.0" dy="0.32em" text-anchor="end">What is left out or put off</text><rect x="237.0" y="246.3" width="7.1" height="17.4" style="fill:var(--series-1)"><title>What is left out or put off. I decided: 2</title></rect><rect x="246.1" y="246.3" width="2.6" height="17.4" style="fill:var(--series-2)"><title>What is left out or put off. An agent decided: 1</title></rect><rect x="250.7" y="246.3" width="20.7" height="17.4" style="fill:var(--series-3)"><title>What is left out or put off. Doesn&#x27;t say, or a measurement did: 5</title></rect><text class="strong" x="278.4" y="255.0" dy="0.32em">8</text></svg><details><summary>Table view</summary><div class="table-wrap"><table class="num"><thead><tr><th>Kind of decision</th><th>I decided</th><th>An agent decided</th><th>Doesn&#x27;t say, or a measurement did</th><th>All</th></tr></thead><tbody><tr><td>What the app does in a situation</td><td>39</td><td>29</td><td>12</td><td>80</td></tr><tr><td>How it is built inside</td><td>5</td><td>18</td><td>9</td><td>32</td></tr><tr><td>Where things sit on screen</td><td>20</td><td>9</td><td>3</td><td>32</td></tr><tr><td>Tooling, tests and process</td><td>11</td><td>12</td><td>6</td><td>29</td></tr><tr><td>AI models and how quality is measured</td><td>17</td><td>1</td><td>2</td><td>20</td></tr><tr><td>Wording on screen</td><td>16</td><td>1</td><td>1</td><td>18</td></tr><tr><td>Keeping my files safe</td><td>11</td><td>4</td><td>2</td><td>17</td></tr><tr><td>Platforms and file formats</td><td>0</td><td>1</td><td>9</td><td>10</td></tr><tr><td>What is left out or put off</td><td>2</td><td>1</td><td>5</td><td>8</td></tr></tbody></table></div><a download="decisions-by-kind.csv" href="data:text/csv;charset=utf-8;base64,S2luZCBvZiBkZWNpc2lvbixJIGRlY2lkZWQsQW4gYWdlbnQgZGVjaWRlZCwiRG9lc24ndCBzYXksIG9yIGEgbWVhc3VyZW1lbnQgZGlkIixBbGwKV2hhdCB0aGUgYXBwIGRvZXMgaW4gYSBzaXR1YXRpb24sMzksMjksMTIsODAKSG93IGl0IGlzIGJ1aWx0IGluc2lkZSw1LDE4LDksMzIKV2hlcmUgdGhpbmdzIHNpdCBvbiBzY3JlZW4sMjAsOSwzLDMyCiJUb29saW5nLCB0ZXN0cyBhbmQgcHJvY2VzcyIsMTEsMTIsNiwyOQpBSSBtb2RlbHMgYW5kIGhvdyBxdWFsaXR5IGlzIG1lYXN1cmVkLDE3LDEsMiwyMApXb3JkaW5nIG9uIHNjcmVlbiwxNiwxLDEsMTgKS2VlcGluZyBteSBmaWxlcyBzYWZlLDExLDQsMiwxNwpQbGF0Zm9ybXMgYW5kIGZpbGUgZm9ybWF0cywwLDEsOSwxMApXaGF0IGlzIGxlZnQgb3V0IG9yIHB1dCBvZmYsMiwxLDUsOAo=">Download CSV (9 rows)</a></details></div>
+<p>121 entries say I decided and 76 say an agent did; the rest don't say. The split follows taste:
+wording and AI models are nearly all mine, and how the app is built inside is mostly the agents'.</p>
+<p>Nearly one entry in five, 46 of them, overrides something older: a mockup, a design document, or an
+earlier decision. I made 35 of those. They are the ones I would expect to repeat most without a
+record, because the old mockup is still there saying the old thing.</p>
+<h2 id="missing" data-label="When it was missing">The time it wasn't written down</h2>
+<p>Tests in this project may not wait with a timeout. On a busy machine a timeout fails a test that has nothing
+wrong with it, and I had spent days removing them. For a while that rule lived only in one agent's private
+notes.</p>
+<p>Then some automated fixes put timeouts back. The agent read their commit messages, concluded I had changed my
+mind, and rewrote its notes to match. Later it told me: &quot;I took the commit message as your call and followed
+it during the merge, without asking.&quot;</p>
+<p>I found out on 16 Nov, reading a summary. &quot;This got reversed?&quot; I typed. &quot;We definitely do not want any
+timeout tests.&quot; The rule went into the file the next day. It is the third example above.</p>
+<p>The notes belonged to one agent, and that agent could rewrite them on a guess. The file belongs to the
+repository, so a change to it goes through review like any other change.</p>
+<h2 id="what-i-d-copy">What I'd copy</h2>
+<ul>
+<li><strong>Keep decisions in the repository, not in an agent's memory.</strong> Every later session can find them there,
+and a change to one goes through review.</li>
+<li><strong>Record who decided.</strong> An agent can reopen its own earlier choice. It should ask before it reopens mine.</li>
+<li><strong>Give one reader the job of checking, every time.</strong> My designers read the record because it helps them. My
+reviewer reads it because it is told to.</li>
+</ul>
+<h2 id="what-i-can-t-prove">What I can't prove</h2>
+<p>I started this post sure of one thing: I repeat myself less on this project than on any other. I still think
+so, and I can't prove it. The transcripts start on 5 Nov and the file on 18 Oct, so I
+have no before to compare with. The seven design conversations are every one I had in those
+five weeks. And I didn't sort the entries myself. An AI model did, and a spot check of ten
+agreed with it.</p>
+
+<nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="fixes.html"><small>← Previous post</small>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
+<footer class="stamp">Built 2026-12-11 · da23fcb1</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>
+</div>
+<script>
+// html-artifact base behavior. The page reads fine without it: links, tables and SVG need no JS.
+(() => {
+  const root = document.documentElement;
+
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+  });
+
+  const tip = document.getElementById('tip');
+  const showTip = e => {
+    const node = e.target.closest('[data-tip]');
+    if (!node) return;
+    tip.textContent = node.dataset.tip;
+    tip.style.display = 'block';
+    let x = e.clientX, y = e.clientY;
+    if (x === undefined) { const b = node.getBoundingClientRect(); x = b.right; y = b.top; }
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 8)) + 'px';
+  };
+  const hideTip = () => { tip.style.display = 'none'; };
+  for (const node of document.querySelectorAll('[data-tip]')) {
+    node.addEventListener('pointermove', showTip); node.addEventListener('focus', showTip);
+    node.addEventListener('pointerleave', hideTip); node.addEventListener('blur', hideTip);
+  }
+
+  // The zoom viewer shows a figure's image, or a copy of a chart or diagram whose text the page has shrunk.
+  const lb = document.getElementById('lightbox'), lbStage = document.getElementById('lb-stage');
+  const lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  const view = { s: 1, fit: 1, x: 0, y: 0, w: 0, h: 0 };
+  let lbFrom = null, lbEl = lbImg, drag = null, dragged = false;
+  function lbPlace() {
+    const W = lbStage.clientWidth, H = lbStage.clientHeight, w = view.w * view.s, h = view.h * view.s;
+    view.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, view.x));
+    view.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, view.y));
+    lbEl.style.width = w + 'px'; lbEl.style.height = h + 'px';
+    lbEl.style.transform = `translate(${view.x}px,${view.y}px)`;
+    lbEl.style.cursor = view.s > view.fit ? (drag ? 'grabbing' : 'grab') : 'zoom-in';
+  }
+  // s is screen px per native px; the point under (cx, cy) stays put.
+  function lbZoom(s, cx, cy) {
+    s = Math.min(Math.max(s, view.fit), 8);
+    view.x = cx - (cx - view.x) * s / view.s; view.y = cy - (cy - view.y) * s / view.s; view.s = s;
+    lbPlace();
+  }
+  const lbFit = () => { view.fit = Math.min(1, (lbStage.clientWidth - 32) / view.w, (lbStage.clientHeight - 32) / view.h); };
+  const stagePt = e => { const b = lbStage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const onSubject = e => lbEl.contains(e.target);
+  function lbOpen(from) {
+    lbFrom = from;
+    let cap = [];
+    if (from.localName === 'img') {
+      view.w = from.naturalWidth; view.h = from.naturalHeight;
+      lbImg.src = from.src; lbImg.alt = from.alt; lbEl = lbImg;
+      const fc = from.closest('figure').querySelector('figcaption');
+      if (fc) cap = [...fc.childNodes];
+    } else {
+      // Native size is the viewBox: the size the chart's text was drawn for.
+      const vb = from.viewBox.baseVal;
+      view.w = vb.width; view.h = vb.height;
+      lbEl = from.cloneNode(true);
+      // The copy carries no listeners, so its marks shouldn't take focus either.
+      for (const n of [lbEl, ...lbEl.querySelectorAll('[tabindex]')]) n.removeAttribute('tabindex');
+      // Mermaid caps its SVG at native width inline, which would stop the zoom there.
+      lbEl.style.maxWidth = 'none';
+      lbEl.classList.add('lb-svg');
+      lbStage.append(lbEl);
+      lbImg.hidden = true;
+      const card = from.closest('.card');
+      if (card) cap = [...card.querySelectorAll(':scope > .card-title, :scope > .cap')];
+    }
+    lbCap.replaceChildren(...cap.map(n => n.cloneNode(true)));
+    lb.showModal(); lbFit(); view.s = view.fit; lbPlace();
+  }
+  const openOnKey = (el) => el.addEventListener('keydown', e => {
+    // without preventDefault, Enter's keypress clicks the close button showModal just focused
+    if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lbOpen(el); }
+  });
+  for (const img of document.querySelectorAll('figure img')) {
+    img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
+    img.addEventListener('click', () => lbOpen(img));
+    openOnKey(img);
+  }
+  // Charts and diagrams zoom only while drawn smaller than native, i.e. while their text is shrunk.
+  const shrunk = svg => svg.viewBox.baseVal && svg.viewBox.baseVal.width > svg.getBoundingClientRect().width + 1;
+  const zoomables = [...document.querySelectorAll('main .card svg, main .diagram svg')].filter(s => !s.parentElement.closest('svg'));
+  function markZoomable() {
+    for (const svg of zoomables) {
+      const on = shrunk(svg);
+      svg.classList.toggle('zoomable', on);
+      if (on) svg.setAttribute('tabindex', '0'); else svg.removeAttribute('tabindex');
+    }
+  }
+  for (const svg of zoomables) {
+    svg.addEventListener('click', () => { if (svg.classList.contains('zoomable')) lbOpen(svg); });
+    openOnKey(svg);
+  }
+  markZoomable();
+  lbStage.addEventListener('click', e => { if (onSubject(e) && !dragged) lbZoom(view.s > view.fit ? view.fit : Math.max(1, 2 * view.fit), ...stagePt(e)); });
+  lbStage.addEventListener('pointerdown', e => {
+    if (!onSubject(e) || view.s <= view.fit) return;
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+    // On the subject, not the stage: the click that follows goes to the capturing element, and a click on the
+    // stage is a click on the backdrop.
+    lbEl.setPointerCapture(e.pointerId); lbPlace();
+  });
+  lbStage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    dragged ||= Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4;
+    view.x += e.clientX - drag.x; view.y += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    lbPlace();
+  });
+  for (const t of ['pointerup', 'pointercancel']) lbStage.addEventListener(t, () => { if (drag) { drag = null; lbPlace(); } });
+  lb.addEventListener('pointerdown', () => { dragged = false; });
+  // Everything but the subject and its caption is backdrop.
+  lb.addEventListener('click', e => { if (!dragged && !onSubject(e) && !lbCap.contains(e.target)) lb.close(); });
+  lb.addEventListener('wheel', e => { e.preventDefault(); lbZoom(view.s * Math.exp(-e.deltaY / 400), ...stagePt(e)); }, { passive: false });
+  lb.addEventListener('close', () => {
+    if (lbEl !== lbImg) { lbEl.remove(); lbEl = lbImg; lbImg.hidden = false; }
+    if (lbFrom) lbFrom.focus();
+  });
+  document.getElementById('lb-close').addEventListener('click', () => lb.close());
+  addEventListener('resize', () => {
+    markZoomable();
+    if (!lb.open) return;
+    const atFit = view.s === view.fit;
+    lbFit(); view.s = atFit ? view.fit : Math.max(view.s, view.fit); lbPlace();
+  });
+
+  // A table wider than its column scrolls sideways, and nothing else on screen says so: graders and readers took
+  // the cut-off columns for missing ones.
+  const wraps = [...document.querySelectorAll('main .table-wrap')].map(w => {
+    const hint = document.createElement('p');
+    hint.className = 'scroll-hint'; hint.hidden = true;
+    hint.textContent = `Scroll sideways for all ${w.querySelectorAll('thead th').length} columns →`;
+    w.before(hint);
+    return [w, hint];
+  });
+  const markWide = () => { for (const [w, hint] of wraps) hint.hidden = !(w.scrollWidth > w.clientWidth + 1); };
+  markWide();
+  addEventListener('resize', markWide);
+  // toggle doesn't bubble; a table in a closed fold has no width until it opens.
+  document.addEventListener('toggle', markWide, true);
+
+  // On a narrow screen the contents are a menu (base.css sets --menu): picking an entry closes it. On a wide one
+  // they are a sidebar that stays open.
+  const menu = document.querySelector('nav.toc details');
+  const isMenu = () => getComputedStyle(menu).getPropertyValue('--menu').trim() === '1';
+  let wasMenu = isMenu();
+  menu.querySelector('summary').addEventListener('click', e => { if (!isMenu()) e.preventDefault(); });
+  menu.addEventListener('click', e => { if (isMenu() && e.target.closest('a')) menu.open = false; });
+  addEventListener('resize', () => {
+    const now = isMenu();
+    if (now !== wasMenu) { menu.open = !now; wasMenu = now; }
+  });
+
+  // Highlight the contents entry of the last heading scrolled past the top third of the window.
+  const links = new Map([...document.querySelectorAll('nav.toc a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const heads = [...links.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  function markCurrent() {
+    let cur = heads[0];
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight / 3) cur = h;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1];
+    for (const a of links.values()) a.classList.remove('current');
+    if (!cur) return;
+    const a = links.get(cur.id);
+    a.classList.add('current');
+    // A sidebar taller than the window scrolls on its own; keep the reader's place in view.
+    const nav = a.closest('nav.toc');
+    if (nav.scrollHeight > nav.clientHeight) {
+      const n = nav.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.top < n.top + 40 || b.bottom > n.bottom - 40) nav.scrollTop += b.top - n.top - nav.clientHeight / 3;
+    }
+  }
+  if (heads.length) {
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; markCurrent(); }); }
+    }, { passive: true });
+    markCurrent();
+  }
+})();
+</script>
+</body>
+</html>

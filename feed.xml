@@ -10,6 +10,14 @@
     <name>Greg DeVosNouri</name>
   </author>
   <entry>
+    <title>My AI agents recorded 246 decisions in eight weeks. Who actually reads them?</title>
+    <id>https://gdevos010.github.io/decisions.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/decisions.html" />
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>A file in the repository where my AI agents record each decision, mine and theirs. What kinds of decision end up in it, which sessions read it, and what happened one time when a decision wasn't there.</summary>
+  </entry>
+  <entry>
     <title>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</title>
     <id>https://gdevos010.github.io/fixes.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/fixes.html" />
