@@ -5,7 +5,7 @@
   <id>https://gdevos010.github.io/</id>
   <link href="https://gdevos010.github.io/" />
   <link rel="self" href="https://gdevos010.github.io/feed.xml" />
-  <updated>2026-12-27T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author>
     <name>Greg DeVosNouri</name>
   </author>
@@ -14,7 +14,7 @@
     <id>https://gdevos010.github.io/decisions.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/decisions.html" />
     <published>2026-12-11T00:00:00Z</published>
-    <updated>2026-12-27T00:00:00Z</updated>
+    <updated>2026-12-28T00:00:00Z</updated>
     <summary>A file in the repository where my AI agents record each decision. What kinds of decision end up in it, which sessions read it, and what happened one time when a decision wasn't there.</summary>
   </entry>
   <entry>

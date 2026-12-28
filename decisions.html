@@ -327,7 +327,7 @@ nav.toc a.current { border-left-color: transparent; }
 <div class="viz-root">
 <header class="mast"><div><div class="bar"><a class="name" href="index.html">Software factory notes</a><svg class="plant" viewBox="0 0 330 130" aria-hidden="true"><path class="walls" d="M22 130V10h26v120zM48 130V84L128 44V84L208 44V84L288 44V130zM288 96h42v34h-42z"/><path class="windows" d="M66 98h16v14h-16zM98 98h16v14h-16zM130 98h16v14h-16zM162 98h16v14h-16zM194 98h16v14h-16zM226 98h16v14h-16zM258 98h16v14h-16z"/></svg><button id="theme" type="button">Light / dark</button><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></header><nav class="toc" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#what-an-entry-looks-like">What an entry looks like</a></li><li><a href="#who-reads-it">Who reads it</a></li><li><a href="#what-gets-written-down">What gets written down</a></li><li><a href="#missing">When it was missing</a></li><li><a href="#what-i-d-copy">What I&#x27;d copy</a></li><li><a href="#what-i-can-t-prove">What I can&#x27;t prove</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
 <main>
-<p class="dates">By Greg DeVosNouri · Dec 11, 2026, updated Dec 27, 2026</p>
+<p class="dates">By Greg DeVosNouri · Dec 11, 2026, updated Dec 28, 2026</p>
 <h1>My AI agents recorded 246 decisions in eight weeks. Who actually reads them?</h1>
 <p class="sub">A file in the repository where my AI agents record each decision: what is in it after eight weeks, and which sessions read it</p>
 
@@ -357,10 +357,10 @@ five weeks of them on one and less on the others, for the sessions that opened t
 file came up in all seven, sometimes to write a decision in and sometimes to look one up. In two, a research step
 pulled the decisions that applied before I saw a design, so the design already followed them. I never saw it happen.</p>
 <p>My reviewer checks it too. A fresh AI session reviews every branch before it merges, and its instructions say to
-search the record before it reports a problem. It opened the file in 468 of 588 reviews. I
-looked into 48 that didn't: 38 had searched it along with the rest of the docs. When it quotes the file, it cuts both ways. On the server, 76 findings quoted it, some
-more than once: 55 quotes cite a
-decision the change broke, and 31 show that odd-looking behavior was what I asked for.</p>
+search the record before it reports a problem. In 339 of the last 350 reviews on my server, it opened the
+file or searched it along with the rest of the docs. When it quotes the file, it cuts both ways. On the server,
+76 findings quoted it, some more than once: 55 quotes cite a decision the change broke, and
+31 show that odd-looking behavior was what I asked for.</p>
 <p>The builders mostly don't. Of the 6,940 other sessions, which build, fix and merge code, 190
 opened it, not counting searches. I don't think they need to. A builder follows a plan, and the plan comes out of a
 design conversation that had the file open, though I haven't checked that every plan carries the decisions it needs.</p>
@@ -398,7 +398,7 @@ reviewer reads it because it is told to.</li>
 so, but unfortunately I can't prove it without the before data.</p>
 
 <nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="fixes.html"><small>← Previous post</small>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
-<footer class="stamp">Built 2026-12-28 · 741264eb</footer>
+<footer class="stamp">Built 2026-12-28 · 9b7ad72c</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>
