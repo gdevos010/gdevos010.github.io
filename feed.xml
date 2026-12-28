@@ -10,6 +10,14 @@
     <name>Greg DeVosNouri</name>
   </author>
   <entry>
+    <title>I sent 256 AI agents to hunt for bugs, each on its own. 16 that split up the files found about as many.</title>
+    <id>https://gdevos010.github.io/swarm.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/swarm.html" />
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>I put 63 fixed bugs back into my own code and sent swarms of 1 to 256 AI agents to find them, organized five ways. Dividing the files did about as much as adding 240 agents, and one of my charts was wrong.</summary>
+  </entry>
+  <entry>
     <title>The explanations I keep for my AI agents nearly quadrupled. Most sit in pages that agents working on my app almost never open.</title>
     <id>https://gdevos010.github.io/instructions.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/instructions.html" />
