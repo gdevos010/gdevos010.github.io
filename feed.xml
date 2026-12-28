@@ -31,7 +31,7 @@
     <link rel="alternate" href="https://gdevos010.github.io/dashboard.html" />
     <published>2026-12-01T00:00:00Z</published>
     <updated>2026-12-01T00:00:00Z</updated>
-    <summary>A read-only copy of the page I watch the queue on, refreshed once a day, with the branch names replaced: what each machine is doing, where the time and money go, and every prompt.</summary>
+    <summary>A read-only copy of the page I watch the queue on, refreshed every other day, with the branch names replaced: what each machine is doing, where the time and money go, and every prompt.</summary>
   </entry>
   <entry>
     <title>Three loops propose fixes to my AI merge queue. Here is what each one can't see.</title>
@@ -39,7 +39,7 @@
     <link rel="alternate" href="https://gdevos010.github.io/loops.html" />
     <published>2026-11-27T00:00:00Z</published>
     <updated>2026-12-27T00:00:00Z</updated>
-    <summary>One loop reads each landing that went wrong, one reads every AI session of a stage, and one reads the troubleshooting guide. Where each is blind, and a month later, which of their fixes worked.</summary>
+    <summary>One loop reads each landing that went wrong, one reads every AI session of a stage, and one reads the troubleshooting guide. Where each is blind, and which of the failures they fixed came back.</summary>
   </entry>
   <entry>
     <title>My AI agents write the code. A queue decides what lands.</title>
