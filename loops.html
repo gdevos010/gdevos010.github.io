@@ -230,8 +230,8 @@ footer.stamp { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--
   --series-5: #d9729c; --series-6: #3f7d20; --series-7: #3e6e32; --series-8: #b3261e;
   --all: var(--series-1); --flake: var(--series-2); --exc: var(--series-8); --waiting: var(--series-7);
   --border: transparent; --font: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-family: var(--font); font-size: 17px; line-height: 1.6;
-  grid-template-columns: 200px minmax(0, 860px); gap: 0 48px;
+  font-family: var(--font); font-size: 18px; line-height: 1.6;
+  grid-template-columns: 200px minmax(0, 740px); gap: 0 48px;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
@@ -252,8 +252,8 @@ footer.stamp { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--
   --series-5: #cf6791; --series-6: #5a9a38; --series-7: #a861a0; --series-8: #e0604c;
 }
 body { overflow-x: clip; }
-/* The helpers' charts are 640 units wide and fill an 810 px card, so this shows at 13.5 px, the captions' size. */
-svg text { font-family: var(--font); font-size: 10.7px; }
+/* The helpers' charts are 640 units wide and fill a 700 px card, so this shows at 12.6 px. */
+svg text { font-family: var(--font); font-size: 11.5px; }
 .panel { font-size: 13.5px; font-weight: 600; margin: 18px 0 8px; }
 /* Mermaid bakes in its own look; these match the hand-drawn diagrams' boxes, arrows and pills. */
 .diagram .node rect { rx: 12px; fill: color-mix(in srgb, var(--series-1) 9%, transparent) !important; stroke: color-mix(in srgb, var(--series-1) 60%, transparent) !important; stroke-width: 1.2px !important; }
@@ -266,16 +266,15 @@ svg text { font-family: var(--font); font-size: 10.7px; }
 .diagram foreignObject:has(.edgeLabel) { overflow: visible; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 main { padding-top: 40px; }
-main > p, main > ul, main > ol { max-width: 68ch; }
 h1, h2, h3 { text-wrap: balance; font-weight: 700; }
 h1 { font-size: 38px; line-height: 1.12; letter-spacing: -.015em; }
 h2 { font-size: 25px; margin-top: 52px; }
 h3 { font-size: 19px; }
 .sub { font-size: 18px; margin-bottom: 30px; }
-.card { border-radius: 14px; padding: 22px 24px; }
+.card { border-radius: 14px; padding: 20px; }
 
 .mast { grid-column: 1 / -1; margin-inline: calc(50% - 50vw); border-bottom: 3px solid var(--roof); }
-.mast > div { max-width: 1156px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+.mast > div { max-width: 1036px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
 .mast .bar { display: flex; align-items: center; gap: 14px; min-height: 60px; font-size: 15px; }
 .mast .name { margin-right: auto; color: inherit; text-decoration: none; font-weight: 600; }
 .mast .github { display: flex; color: inherit; }
@@ -300,8 +299,8 @@ nav.toc a.current { border-left-color: transparent; }
 @media (max-width: 1100px) {
   .viz-root { padding: 0 20px; }
   .js nav.toc { margin: 0 -20px; }
-  main { max-width: 860px; }
-  .mast > div { max-width: 900px; padding: 0 20px; }
+  main { max-width: 740px; }
+  .mast > div { max-width: 780px; padding: 0 20px; }
 }
 @media (max-width: 600px) {
   .site-nav .turn { grid-template-columns: 1fr; }
@@ -431,7 +430,7 @@ for.</p>
 </ul>
 
 <nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="merge-queue.html"><small>← Previous post</small>My AI agents write the code. A queue decides what lands.</a><a class="next" href="dashboard.html"><small>Next post →</small>The dashboard I watch my AI merge queue with is now public</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
-<footer class="stamp">Built 2026-12-27 · 64c0cb33</footer>
+<footer class="stamp">Built 2026-12-27 · 2ab5faab</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>
