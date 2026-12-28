@@ -10,6 +10,14 @@
     <name>Greg DeVosNouri</name>
   </author>
   <entry>
+    <title>The explanations I keep for my AI agents nearly quadrupled. Most sit in pages that agents working on my app almost never open.</title>
+    <id>https://gdevos010.github.io/instructions.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/instructions.html" />
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>I moved my merge queue's steps out of its AI sessions' instructions and into code, and the explanations grew instead. The sessions that read them are the ones changing the queue.</summary>
+  </entry>
+  <entry>
     <title>My AI agents recorded 246 decisions in eight weeks. Who actually reads them?</title>
     <id>https://gdevos010.github.io/decisions.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/decisions.html" />
