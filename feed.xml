@@ -5,7 +5,7 @@
   <id>https://gdevos010.github.io/</id>
   <link href="https://gdevos010.github.io/" />
   <link rel="self" href="https://gdevos010.github.io/feed.xml" />
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-27T00:00:00Z</updated>
   <author>
     <name>Greg DeVosNouri</name>
   </author>
@@ -14,16 +14,16 @@
     <id>https://gdevos010.github.io/decisions.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/decisions.html" />
     <published>2026-12-11T00:00:00Z</published>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <summary>A file in the repository where my AI agents record each decision, mine and theirs. What kinds of decision end up in it, which sessions read it, and what happened one time when a decision wasn't there.</summary>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>A file in the repository where my AI agents record each decision. What kinds of decision end up in it, which sessions read it, and what happened one time when a decision wasn't there.</summary>
   </entry>
   <entry>
     <title>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</title>
     <id>https://gdevos010.github.io/fixes.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/fixes.html" />
     <published>2026-12-11T00:00:00Z</published>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <summary>My merge queue proposes fixes for its own failures and counts each failure before and after. Seven have landed: one holds up, one left its failure as frequent as before and the count barely saw it, two moved their failure to an earlier step, and three are too rare to tell.</summary>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>My merge queue proposes fixes for its own failures and counts whether they worked. Its most common failure took three: the first renamed it, the second hid it, and the third found the cause.</summary>
   </entry>
   <entry>
     <title>The dashboard I watch my AI merge queue with is now public</title>
@@ -38,15 +38,15 @@
     <id>https://gdevos010.github.io/loops.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/loops.html" />
     <published>2026-11-27T00:00:00Z</published>
-    <updated>2026-11-28T00:00:00Z</updated>
-    <summary>One loop reads each landing that went wrong, one reads every AI session of a stage, and one reads the troubleshooting guide. Where each is blind, and why I approve every change.</summary>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>One loop reads each landing that went wrong, one reads every AI session of a stage, and one reads the troubleshooting guide. Where each is blind, and a month later, which of their fixes worked.</summary>
   </entry>
   <entry>
     <title>My AI agents write the code. A queue decides what lands.</title>
     <id>https://gdevos010.github.io/merge-queue.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/merge-queue.html" />
     <published>2026-11-11T00:00:00Z</published>
-    <updated>2026-11-28T00:00:00Z</updated>
-    <summary>How a merge queue of plain scripts and fresh AI sessions lands the branches my coding agents write, what its records show, and the ideas in it worth stealing.</summary>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>How a merge queue of plain code and fresh AI sessions lands the branches my coding agents write, what its records show, and the ideas in it worth stealing.</summary>
   </entry>
 </feed>
