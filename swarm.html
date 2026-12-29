@@ -442,7 +442,8 @@ bug” reports count as bugs here. The new-bug results rest on these labels. The
 find, and I didn't measure how much that favored dividing them. In a real review, most files would have nothing, and there would be far more code than a swarm could read.</li>
 <li><strong>Ember was a limit.</strong> In a side test, I showed it the exact change where my reviewer had caught each bug, with one
 agent per change. Three tries at each found 9 of the 63 between them. Searching was only part of the problem: Ember often doesn't
-recognize a bug that's in front of it. I can't say whether a stronger model would gain as much from dividing the work.</li>
+recognize a bug that's in front of it. In the next experiment, a stronger
+model also found far more once the work was divided.</li>
 <li><strong>Two cents ran out.</strong> 121 of the 160 two-cent swarms spent their whole budget. In the queue's code I also tried eight cents, and
 every setup found more. Dividing the files still came first with 16 and 64 agents. In the app's code, the shared board was the only swarm with the bigger budget, so I can't say the same there.</li>
 <li><strong>Agents could only read.</strong> They couldn't run a test to check a suspicion, and I had removed the existing tests. In the git example, nothing in the code says which version added the option, and no run caught it.</li>
@@ -450,16 +451,16 @@ every setup found more. Dividing the files still came first with 16 and 64 agent
 <li><strong>Each point is only three to five runs.</strong> That's enough for the big gaps, but not for small ones like the shared board against the
 fake one.</li>
 </ul>
-<p>I'm building the next experiment around these. Agents will be able to run code and get eight cents each. The work will be divided by function instead of by
-file, so there's a share for everyone. The board will carry failing tests, and agents will have to answer what's
-sent to them. It will still use Ember and only files with bugs, so those limits stay.</p>
+<p>I've since run <a href="swarm-follow-up.html">the next experiment</a>. Agents could run code, the work was divided by function so everyone got a share, and the
+board made them answer each other. Most runs used a stronger model, Claude Sonnet. Dividing the work won again. It still used only files with bugs, so that
+limit stays.</p>
 <h2 id="claims" data-label="What I can claim">What I can claim</h2>
 <p>For one small model, on files from my own code that each held a planted bug, dividing the work was a better buy than adding agents. Starting from 16 agents on their own, I could add 240 more or divide the files. Dividing them cost nothing
 extra and, once the new bugs were counted, its worst run beat the best run of 256 agents on their own, on both codebases. Next time I'd divide
 the work before paying for more agents, and check that every agent got a share.</p>
 
-<nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="instructions.html"><small>← Previous post</small>The explanations I keep for my AI agents nearly quadrupled. Most sit in pages that agents working on my app almost never open.</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
-<footer class="stamp">Built 2026-12-28 · 7c72e215</footer>
+<nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="instructions.html"><small>← Previous post</small>The explanations I keep for my AI agents nearly quadrupled. Most sit in pages that agents working on my app almost never open.</a><a class="next" href="swarm-follow-up.html"><small>Next post →</small>16 AI agents found nearly triple the bugs once I divided the code</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
+<footer class="stamp">Built 2026-12-28 · 2ab898f8</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>

@@ -10,6 +10,14 @@
     <name>Greg DeVosNouri</name>
   </author>
   <entry>
+    <title>16 AI agents found nearly triple the bugs once I divided the code</title>
+    <id>https://gdevos010.github.io/swarm-follow-up.html</id>
+    <link rel="alternate" href="https://gdevos010.github.io/swarm-follow-up.html" />
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>I gave my bug-hunting swarms a stronger model, a way to run code and a better message board. Dividing the work was still the only change that clearly found more bugs.</summary>
+  </entry>
+  <entry>
     <title>I sent 256 AI agents to hunt for bugs, each on its own. 16 that split up the files found about as many.</title>
     <id>https://gdevos010.github.io/swarm.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/swarm.html" />
