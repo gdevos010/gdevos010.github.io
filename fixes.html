@@ -325,9 +325,9 @@ nav.toc a.current { border-left-color: transparent; }
 </head>
 <body>
 <div class="viz-root">
-<header class="mast"><div><div class="bar"><a class="name" href="index.html">Software factory notes</a><svg class="plant" viewBox="0 0 330 130" aria-hidden="true"><path class="walls" d="M22 130V10h26v120zM48 130V84L128 44V84L208 44V84L288 44V130zM288 96h42v34h-42z"/><path class="windows" d="M66 98h16v14h-16zM98 98h16v14h-16zM130 98h16v14h-16zM162 98h16v14h-16zM194 98h16v14h-16zM226 98h16v14h-16zM258 98h16v14h-16z"/></svg><button id="theme" type="button">Light / dark</button><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></header><nav class="toc" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#network">Fix 1: try again</a></li><li><a href="#counts">4 or 48?</a></li><li><a href="#retries">Fix 2: keep trying</a></li><li><a href="#cause">Fix 3: the real cause</a></li><li><a href="#claims">A different failure</a></li><li><a href="#moved">Only look like wins</a></li><li><a href="#zero">What I ask now</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
+<header class="mast"><div><div class="bar"><a class="name" href="index.html">Software factory notes</a><svg class="plant" viewBox="0 0 330 130" aria-hidden="true"><path class="walls" d="M22 130V10h26v120zM48 130V84L128 44V84L208 44V84L288 44V130zM288 96h42v34h-42z"/><path class="windows" d="M66 98h16v14h-16zM98 98h16v14h-16zM130 98h16v14h-16zM162 98h16v14h-16zM194 98h16v14h-16zM226 98h16v14h-16zM258 98h16v14h-16z"/></svg><button id="theme" type="button">Light / dark</button><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></header><nav class="toc" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#network">Fix 1: try again</a></li><li><a href="#counts">4 or 48?</a></li><li><a href="#retries">Fix 2: keep trying</a></li><li><a href="#cause">Fix 3: the real cause</a></li><li><a href="#claims">Reviews given up</a></li><li><a href="#moved">Only look like wins</a></li><li><a href="#zero">What I ask now</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
 <main>
-<p class="dates">By Greg DeVosNouri · Dec 11, 2026, updated Dec 27, 2026</p>
+<p class="dates">By Greg DeVosNouri · Dec 11, 2026, updated Jan 2, 2027</p>
 <h1>My merge queue grades its own fixes. For one, its count showed 4 failures where I found 48.</h1>
 <p class="sub">It took three fixes to stop the most common one. The first renamed it, and the second hid it</p>
 
@@ -366,7 +366,7 @@ next 10 days, only one failure came from not reaching the cloud. The rest had ot
 out too.</p>
 <h2 id="cause" data-label="Fix 3: the real cause">The queue was blocking itself</h2>
 <p>One of my AI sessions tested the connection from the same server, and it worked 60 times out of 60.
-The network was fine. The problem was the queue. It does one thing at a time, and it often spent 12 seconds or more
+So the network was fine, and the queue was the problem. It does one thing at a time, and it often spent 12 seconds or more
 waiting on git. If a connection opened just before a git wait, nothing handled it until git was done, and by then it
 had failed. When the session made the queue stall on purpose, it got both errors, the timeouts and the dropped
 connections.</p>
@@ -375,7 +375,7 @@ Since the queue restarted onto it that day, it has sent 1,067 groups of tests, a
 <p>Tests still come back now and then for other reasons. The biggest was a group of tests grown so long that its runs
 were killed at their time limit. The loop proposed splitting that group in two, and those kills went from
 6 per 100 test runs to 1.</p>
-<h2 id="claims" data-label="A different failure">A different failure, fixed on the first try</h2>
+<h2 id="claims" data-label="Reviews given up">Fixed on the first try: my server giving up its own reviews</h2>
 <p>The loop also proposed a fix that worked, and I can say why. When one of my machines reviews a branch, it puts a claim
 on it so the others leave it alone, and it keeps renewing that claim while it works. If a machine goes quiet for 30
 minutes, another one can take over.</p>
@@ -392,7 +392,7 @@ main had moved.</p>
 <p>I like both fixes, but I can't say either problem is rarer. They run the test earlier, so the same problem gets caught
 sooner and written down under a different name. That saves time, but it also means the old count was always going to
 drop to zero.</p>
-<h2 id="zero" data-label="What I ask now">Zero is easy to get</h2>
+<h2 id="zero" data-label="What I ask now">Two questions before I believe a zero</h2>
 <p>Three fixes went after the same failure. The first renamed it. The second hid it. The third removed it. After
 each one, the loop's number went down.</p>
 <p>That's what I'd watch for in anything that grades its own work. Write a fix for an error message, then check for that
@@ -403,7 +403,7 @@ message, and you can find it gone while the problem carries on. So before I beli
 </ul>
 
 <nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="prev" href="dashboard.html"><small>← Previous post</small>The dashboard I watch my AI merge queue with is now public</a><a class="next" href="decisions.html"><small>Next post →</small>My AI agents recorded 246 decisions in eight weeks. Who actually reads them?</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
-<footer class="stamp">Built 2026-12-28 · a6a6f9cc</footer>
+<footer class="stamp">Built 2027-01-02 · 5d484618</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>

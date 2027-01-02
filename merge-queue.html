@@ -325,34 +325,33 @@ nav.toc a.current { border-left-color: transparent; }
 </head>
 <body>
 <div class="viz-root">
-<header class="mast"><div><div class="bar"><a class="name" href="index.html">Software factory notes</a><svg class="plant" viewBox="0 0 330 130" aria-hidden="true"><path class="walls" d="M22 130V10h26v120zM48 130V84L128 44V84L208 44V84L288 44V130zM288 96h42v34h-42z"/><path class="windows" d="M66 98h16v14h-16zM98 98h16v14h-16zM130 98h16v14h-16zM162 98h16v14h-16zM194 98h16v14h-16zM226 98h16v14h-16zM258 98h16v14h-16z"/></svg><button id="theme" type="button">Light / dark</button><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></header><nav class="toc" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#attempt-zero">Attempt zero</a></li><li><a href="#attempt-one">Attempt one</a></li><li><a href="#attempt-two">Attempt two</a></li><li><a href="#ideas">Five ideas</a></li><li><a href="#going">How it&#x27;s going</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
+<header class="mast"><div><div class="bar"><a class="name" href="index.html">Software factory notes</a><svg class="plant" viewBox="0 0 330 130" aria-hidden="true"><path class="walls" d="M22 130V10h26v120zM48 130V84L128 44V84L208 44V84L288 44V130zM288 96h42v34h-42z"/><path class="windows" d="M66 98h16v14h-16zM98 98h16v14h-16zM130 98h16v14h-16zM162 98h16v14h-16zM194 98h16v14h-16zM226 98h16v14h-16zM258 98h16v14h-16z"/></svg><button id="theme" type="button">Light / dark</button><a class="github" href="https://github.com/gdevos010" aria-label="Greg on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div></div></header><nav class="toc" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#attempt-zero">By hand</a></li><li><a href="#attempt-one">Written instructions</a></li><li><a href="#attempt-two">Code plus AI</a></li><li><a href="#ideas">Five ideas</a></li><li><a href="#going">What landed</a></li></ul></details></nav><script>document.documentElement.classList.add('js');{const m=document.querySelector('nav.toc details');if(getComputedStyle(m).getPropertyValue('--menu').trim()==='1')m.open=false;}</script>
 <main>
-<p class="dates">By Greg DeVosNouri · Nov 11, 2026, updated Dec 27, 2026</p>
+<p class="dates">By Greg DeVosNouri · Nov 11, 2026, updated Jan 2, 2027</p>
 <h1>My AI agents write the code. A queue decides what lands.</h1>
 <p class="sub">A queue of plain code and fresh AI sessions landed 478 branches in its first 36 days. I landed 77 more by hand</p>
 
 
 
-<p>I'm building a desktop app, mostly by running Claude Code sessions in parallel, each on its own branch. Writing the code
-scaled. Landing it didn't. Every branch needed a review, the full test suite on macOS, Windows and Linux, and a pile
+<p>I'm building a desktop app, mostly by running Claude Code sessions in parallel, each on its own branch. More sessions meant more code, but landing it got no faster. Every branch needed a review, the full test suite on macOS, Windows and Linux, and a pile
 of screenshot checks. Then I had to merge it, notice <code>main</code> had moved, and do half of it again.</p>
 <p>So I built a queue to do most of it. In its first 36 days, through Nov 27, 2026, it landed 478 branches, and I landed 77 more
 by hand, skipping its checks. Most of the branches came out of sessions where I worked with an agent, and I enqueued
 them because I'd already decided they were worth merging. It hasn't been smooth: the queue also stopped for
 44 hours when one machine ran low on disk.</p>
-<h2 id="attempt-zero" data-label="Attempt zero">Attempt zero: do it all myself</h2>
-<p>Landing branches started as a chore, not a project. Each check left a <em>stamp</em>, a small committed record naming the
+<h2 id="attempt-zero" data-label="By hand">Attempt zero: do it all myself</h2>
+<p>At first, landing branches was just a chore. Each check left a <em>stamp</em>, a small committed record naming the
 check and the commit it passed on. I ran every screenshot render and wrote every stamp by hand, on the Mac, then again
 after switching to the Windows PC. A stamp counted only on the exact commit it named, so merging the latest <code>main</code>
 into a branch made all of its stamps stale and I started over. I couldn't work on two branches in parallel at all:
 landing one sent the other back to the beginning.</p>
-<h2 id="attempt-one" data-label="Attempt one">Attempt one: tell an agent how to do it</h2>
+<h2 id="attempt-one" data-label="Written instructions">Attempt one: tell an agent how to do it</h2>
 <p>The obvious fix was to write down how to land a branch (merge it into <code>main</code> once it's checked) and let an agent do
 the merging. The instructions grew to 14,440 words. Keeping them working took 157 commits in
 two weeks, because every review of them found another place where a rule was missing. &quot;Look at the git server again
 before you merge&quot; had been copied into about nine places, and there was always one more that needed it.
 That's when I stopped relying on written instructions to get a branch merged.</p>
-<h2 id="attempt-two" data-label="Attempt two">Attempt two: code runs the loop, AI makes the calls</h2>
+<h2 id="attempt-two" data-label="Code plus AI">Attempt two: code runs the loop, AI makes the calls</h2>
 <p>So I split the job in two.</p>
 <p><strong>Plain, tested code runs the loop.</strong> A Mac, a Windows PC and (lately) a Linux server each run a worker. On every
 pass, a worker reads each branch's facts from git and walks one ordered list of rules; the first rule that matches is
@@ -3665,7 +3664,7 @@ landed 478. I landed another 70 by hand, and 49 were still waiting.</p>
 so when that machine ran low on disk, everything stopped. That included the branch that freed the disk: it needed the
 same Windows check as the rest. I landed it by hand, past the checks. If a queue can be blocked, whatever unblocks it
 can't have to go through it.</p>
-<h2 id="going" data-label="How it's going">How it's going</h2>
+<h2 id="going" data-label="What landed">What landed, and what got stuck</h2>
 <p>From Oct 23 to Nov 27, 2026 the queue landed 478 branches: 396 from my coding sessions, the
 rest its own fixes and improvements. More than half of all 478 changed the queue, not the app. I landed 77
 more myself, past the checks: 17 to clear that stall, and nearly all the rest because I judged them low
@@ -3688,7 +3687,7 @@ enqueue a branch, I've already decided it's good enough to merge. Without the qu
 hand.</p>
 
 <nav class="site-nav" aria-label="Other posts"><div class="turn"><a class="next" href="loops.html"><small>Next post →</small>Three loops propose fixes to my AI merge queue. Here is what each one can&#x27;t see.</a></div><div class="all"><span><a href="index.html">All posts</a></span><span><a href="feed.xml">Feed</a></span></div></nav>
-<footer class="stamp">Built 2026-12-28 · 9113e9a7</footer>
+<footer class="stamp">Built 2027-01-02 · 9dba99ef</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <dialog id="lightbox" aria-label="Enlarged figure"><div id="lb-bar"><span>Click or scroll to zoom, drag to pan, Esc to close</span><button id="lb-close" type="button">Close</button></div><div id="lb-stage"><img id="lb-img" alt="" draggable="false"></div><div id="lb-cap"></div></dialog>

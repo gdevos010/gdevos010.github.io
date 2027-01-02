@@ -5,7 +5,7 @@
   <id>https://gdevos010.github.io/</id>
   <link href="https://gdevos010.github.io/" />
   <link rel="self" href="https://gdevos010.github.io/feed.xml" />
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2027-01-02T00:00:00Z</updated>
   <author>
     <name>Greg DeVosNouri</name>
   </author>
@@ -14,7 +14,7 @@
     <id>https://gdevos010.github.io/swarm-follow-up.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/swarm-follow-up.html" />
     <published>2026-12-28T00:00:00Z</published>
-    <updated>2026-12-28T00:00:00Z</updated>
+    <updated>2027-01-02T00:00:00Z</updated>
     <summary>I gave my bug-hunting swarms a stronger model, a way to run code and a better message board. Dividing the work was still the only change that clearly found more bugs.</summary>
   </entry>
   <entry>
@@ -22,7 +22,7 @@
     <id>https://gdevos010.github.io/swarm.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/swarm.html" />
     <published>2026-12-28T00:00:00Z</published>
-    <updated>2026-12-28T00:00:00Z</updated>
+    <updated>2027-01-02T00:00:00Z</updated>
     <summary>I put 63 fixed bugs back into my own code and sent swarms of 1 to 256 AI agents to find them, organized five ways. Dividing the files did about as much as adding 240 agents, and one of my charts was wrong.</summary>
   </entry>
   <entry>
@@ -38,7 +38,7 @@
     <id>https://gdevos010.github.io/decisions.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/decisions.html" />
     <published>2026-12-11T00:00:00Z</published>
-    <updated>2026-12-28T00:00:00Z</updated>
+    <updated>2027-01-02T00:00:00Z</updated>
     <summary>A file in the repository where my AI agents record each decision. What kinds of decision end up in it, which sessions read it, and what happened one time when a decision wasn't there.</summary>
   </entry>
   <entry>
@@ -46,7 +46,7 @@
     <id>https://gdevos010.github.io/fixes.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/fixes.html" />
     <published>2026-12-11T00:00:00Z</published>
-    <updated>2026-12-27T00:00:00Z</updated>
+    <updated>2027-01-02T00:00:00Z</updated>
     <summary>My merge queue proposes fixes for its own failures and counts whether they worked. Its most common failure took three: the first renamed it, the second hid it, and the third found the cause.</summary>
   </entry>
   <entry>
@@ -62,7 +62,7 @@
     <id>https://gdevos010.github.io/loops.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/loops.html" />
     <published>2026-11-27T00:00:00Z</published>
-    <updated>2026-12-27T00:00:00Z</updated>
+    <updated>2027-01-02T00:00:00Z</updated>
     <summary>One loop reads each landing that went wrong, one reads every AI session of a stage, and one reads the troubleshooting guide. Where each is blind, and which of the failures they fixed came back.</summary>
   </entry>
   <entry>
@@ -70,7 +70,7 @@
     <id>https://gdevos010.github.io/merge-queue.html</id>
     <link rel="alternate" href="https://gdevos010.github.io/merge-queue.html" />
     <published>2026-11-11T00:00:00Z</published>
-    <updated>2026-12-27T00:00:00Z</updated>
+    <updated>2027-01-02T00:00:00Z</updated>
     <summary>How a merge queue of plain code and fresh AI sessions lands the branches my coding agents write, what its records show, and the ideas in it worth stealing.</summary>
   </entry>
 </feed>
